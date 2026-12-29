@@ -8,7 +8,7 @@ PLAT="$(ls -1 "$SDK/platforms" | sort -V | tail -n 1)"
 BT_DIR="$SDK/build-tools/$BT"
 ANDROID_JAR="$SDK/platforms/$PLAT/android.jar"
 OUT="$ROOT/build"
-APK_OUT="${1:-$ROOT/../dist/GSTFlow-Admin-3.6.0.apk}"
+APK_OUT="${1:-$ROOT/../dist/GSTFlow-Admin-4.0.0.apk}"
 KS="${ANDROID_KEYSTORE:-$ROOT/gstflow-admin-debug.jks}"
 
 echo "Building GSTFlow Admin APK (build-tools=$BT, platform=$PLAT)..."

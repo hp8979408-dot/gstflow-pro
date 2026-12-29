@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gstDesktop', {
   isElectron: true,
-  version: '3.6.0',
+  version: '4.0.0',
   platform: process.platform,
   // Document vault
   saveClientDoc: (payload) => ipcRenderer.invoke('doc:save', payload),
@@ -35,7 +35,12 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   markQueueSent: (id) => ipcRenderer.invoke('automation:markQueueSent', id),
   runChecksNow: () => ipcRenderer.invoke('automation:runChecksNow'),
   testPipeline: (client) => ipcRenderer.invoke('automation:testPipeline', client),
-  // Developer Remote Admin + 4G/5G HTTPS Tunnel
+  // Default Cloud Auto-Connect (PC <-> Mobile Developer Admin)
+  getCloudStatus: () => ipcRenderer.invoke('cloud:getStatus'),
+  cloudSignIn: () => ipcRenderer.invoke('cloud:signIn'),
+  cloudSignOut: () => ipcRenderer.invoke('cloud:signOut'),
+  cloudPushProfile: (payload) => ipcRenderer.invoke('cloud:pushProfile', payload),
+  // Developer Remote Admin + Optional LAN/Tunnel Fallback
   getAdminInfo: () => ipcRenderer.invoke('admin:getInfo'),
   setAdminEnabled: (enabled) => ipcRenderer.invoke('admin:setEnabled', enabled),
   startTunnel: () => ipcRenderer.invoke('admin:startTunnel'),
@@ -48,5 +53,8 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   onFileAutoFiled: (cb) => ipcRenderer.on('automation:fileFiled', (_e, info) => cb(info)),
   onFilingUpdated: (cb) => ipcRenderer.on('filing:updated', (_e, map) => cb(map)),
   onLockState: (cb) => ipcRenderer.on('admin:lock', (_e, info) => cb(info)),
-  onTunnelUpdated: (cb) => ipcRenderer.on('admin:tunnel', (_e, info) => cb(info))
+  onTunnelUpdated: (cb) => ipcRenderer.on('admin:tunnel', (_e, info) => cb(info)),
+  onCloudStatus: (cb) => ipcRenderer.on('cloud:statusUI', (_e, info) => cb(info)),
+  onCloudLogout: (cb) => ipcRenderer.on('cloud:logoutUI', (_e, info) => cb(info)),
+  onCloudSettings: (cb) => ipcRenderer.on('cloud:settingsUI', (_e, settings) => cb(settings))
 });

@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "zesty-lamp-r61wv",
+    "production": "zesty-lamp-r61wv"
+  }
+}

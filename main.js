@@ -11,6 +11,7 @@ const { DownloadsWatcher } = require('./src/downloadsWatcher');
 const { AutomationScheduler } = require('./src/scheduler');
 const { RemoteAdminServer } = require('./src/remoteAdmin');
 const { TunnelManager } = require('./src/tunnelManager');
+const { CloudSyncManager } = require('./src/cloudSync');
 
 let mainWindow = null;
 let waWindow = null;
@@ -97,7 +98,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.6 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v4.0 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -170,7 +171,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.6 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v4.0 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -181,7 +182,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.6 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v4.0 — Made by Ankit Patel', 'Automatic background alerts & Cloud Hub are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -375,7 +376,7 @@ const remoteAdmin = new RemoteAdminServer({
     const logs = store.getLogs();
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
     return {
-      version: 'v3.6.0',
+      version: 'v4.0.0',
       appLocked: !!cfg.appLocked,
       appLockMessage: cfg.appLockMessage || '',
       remindersEnabled: !!cfg.remindersEnabled,
@@ -405,6 +406,7 @@ const remoteAdmin = new RemoteAdminServer({
       sendToastNotification('GSTFlow Pro Stopping', 'Closed remotely from Developer Mobile Console.');
       setTimeout(() => { isQuitting = true; app.quit(); }, 400);
     }
+    cloudSync.pushSnapshotNow();
   }
 });
 
@@ -414,6 +416,160 @@ const tunnelManager = new TunnelManager({
       mainWindow.webContents.send('admin:tunnel', info);
     }
   }
+});
+
+const cloudSync = new CloudSyncManager({
+  getSnapshot: () => {
+    const cfg = store.getConfig();
+    const clients = store.readJSON(store.files.clients(), []);
+    const rems = store.readJSON(store.files.reminders(), []);
+    const queue = store.getQueue();
+    const logs = store.getLogs();
+    const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
+    return {
+      appUserName: cfg.appUserName || '',
+      activeCompanyName: cfg.businessName || 'Sharma Tax & Trade Co.',
+      activeCompanyGstin: cfg.gstin || '',
+      activeTab: cfg.activeTab || 'dashboard',
+      appLocked: !!cfg.appLocked,
+      appLockMessage: cfg.appLockMessage || '',
+      businessName: cfg.businessName || '',
+      gstin: cfg.gstin || '',
+      waNumber: cfg.waNumber || '',
+      invoicePrefix: cfg.invoicePrefix || 'STT/26-27/',
+      autoStart: !!cfg.autoStart,
+      remindersEnabled: !!cfg.remindersEnabled,
+      unfiledRemindersEnabled: cfg.unfiledRemindersEnabled !== false,
+      watchDownloads: !!cfg.watchDownloads,
+      notifyDaysBefore: Number(cfg.notifyDaysBefore) || 3,
+      clientsCount: clients.length,
+      activeReminders: rems.filter(r => r && !r.done).length,
+      pendingQueue: queue.filter(q => q && q.status === 'pending').length,
+      overdueCount
+    };
+  },
+  onStatusChange: (status) => {
+    if (status.connected && status.sessionStatus === 'active') {
+      store.saveConfig({ cloudLoggedOut: false });
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('cloud:logoutUI', { loggedOut: false, reason: '' });
+      }
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('cloud:statusUI', status);
+    }
+  },
+  onCommand: async (cmd) => {
+    const action = String(cmd.action || '');
+    const payload = cmd.payload || {};
+    if (action === 'logout') {
+      const reason = String(payload.reason || 'Your session was signed out remotely by the Developer (Ankit Patel).').slice(0, 240);
+      store.saveConfig({ cloudLoggedOut: true, appLockMessage: reason });
+      store.appendLog({ type: 'remote_logout', status: 'error', message: `Remote logout executed by ${cmd.issuedBy || 'Developer'} — ${reason}` });
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('cloud:logoutUI', { loggedOut: true, reason });
+      }
+      sendToastNotification('Signed Out by Developer', reason, 'settings');
+      return { ok: true, detail: 'PC session signed out.' };
+    }
+    if (action === 'lock') {
+      const msg = String(payload.message || 'This application has been locked by the Developer (Ankit Patel).').slice(0, 240);
+      store.saveConfig({ appLocked: true, appLockMessage: msg });
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('admin:lock', { locked: true, message: msg });
+      sendToastNotification('App Locked by Developer', msg, 'dashboard');
+      return { ok: true, detail: 'PC app locked.' };
+    }
+    if (action === 'unlock') {
+      store.saveConfig({ appLocked: false });
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('admin:lock', { locked: false, message: '' });
+      sendToastNotification('App Unlocked', 'Unlocked remotely by Developer.', 'dashboard');
+      return { ok: true, detail: 'PC app unlocked.' };
+    }
+    if (action === 'pause_automation') {
+      store.saveConfig({ remindersEnabled: false, watchDownloads: false });
+      refreshTrayMenu();
+      sendToastNotification('Automation Paused', 'Paused remotely by Developer.', 'automation');
+      return { ok: true, detail: 'Automation paused.' };
+    }
+    if (action === 'resume_automation') {
+      store.saveConfig({ remindersEnabled: true, watchDownloads: true });
+      refreshTrayMenu();
+      sendToastNotification('Automation Resumed', 'Resumed remotely by Developer.', 'automation');
+      return { ok: true, detail: 'Automation resumed.' };
+    }
+    if (action === 'update_settings' && payload.settings && typeof payload.settings === 'object') {
+      const s = payload.settings;
+      const patch = {};
+      if (typeof s.businessName === 'string') patch.businessName = s.businessName;
+      if (typeof s.gstin === 'string') patch.gstin = s.gstin.toUpperCase();
+      if (typeof s.waNumber === 'string') patch.waNumber = s.waNumber;
+      if (typeof s.invoicePrefix === 'string') patch.invoicePrefix = s.invoicePrefix;
+      if (typeof s.appUserName === 'string') patch.appUserName = s.appUserName;
+      if (typeof s.appLockMessage === 'string') patch.appLockMessage = s.appLockMessage;
+      if (typeof s.autoStart === 'boolean') { patch.autoStart = s.autoStart; applyLoginSetting(s.autoStart); }
+      if (typeof s.remindersEnabled === 'boolean') patch.remindersEnabled = s.remindersEnabled;
+      if (typeof s.unfiledRemindersEnabled === 'boolean') patch.unfiledRemindersEnabled = s.unfiledRemindersEnabled;
+      if (typeof s.watchDownloads === 'boolean') patch.watchDownloads = s.watchDownloads;
+      if (s.notifyDaysBefore !== undefined && Number.isFinite(Number(s.notifyDaysBefore))) {
+        patch.notifyDaysBefore = Math.max(0, Math.min(30, Math.round(Number(s.notifyDaysBefore))));
+      }
+      store.saveConfig(patch);
+      refreshTrayMenu();
+      store.appendLog({ type: 'remote_settings', status: 'info', message: `Remote settings applied from mobile: ${Object.keys(patch).join(', ')}` });
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('cloud:settingsUI', patch);
+      }
+      sendToastNotification('Settings Updated Remotely', `Applied: ${Object.keys(patch).join(', ')}`, 'settings');
+      cloudSync.pushSnapshotNow();
+      return { ok: true, detail: `Updated ${Object.keys(patch).length} setting(s).` };
+    }
+    if (action === 'check_now') {
+      watcher.scan();
+      await scheduler.tick();
+      return { ok: true, detail: 'Watcher & scheduler executed.' };
+    }
+    if (action === 'notify') {
+      sendToastNotification('Developer Alert (Ankit Patel)', String(payload.message || 'Check GSTFlow Pro.'), 'dashboard');
+      return { ok: true, detail: 'Notification shown.' };
+    }
+    if (action === 'quit') {
+      sendToastNotification('GSTFlow Pro Stopping', 'Closed remotely from Developer Mobile Console.');
+      setTimeout(() => { isQuitting = true; app.quit(); }, 450);
+      return { ok: true, detail: 'Quitting app.' };
+    }
+    return { ok: false, detail: `Unknown action: ${action}` };
+  }
+});
+
+ipcMain.handle('cloud:getStatus', async () => ({
+  ...cloudSync.getStatus(),
+  cloudLoggedOut: !!store.getConfig().cloudLoggedOut
+}));
+ipcMain.handle('cloud:signIn', async () => {
+  store.saveConfig({ cloudLoggedOut: false });
+  return cloudSync.openSignInWindow();
+});
+ipcMain.handle('cloud:signOut', async () => {
+  store.saveConfig({ cloudLoggedOut: true });
+  cloudSync.signOutLocal();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('cloud:logoutUI', { loggedOut: true, reason: 'You signed out of GSTFlow Cloud on this PC.' });
+  }
+  return { ok: true };
+});
+ipcMain.handle('cloud:pushProfile', async (_e, payload) => {
+  if (payload && typeof payload === 'object') {
+    const patch = {};
+    if (typeof payload.businessName === 'string') patch.businessName = payload.businessName;
+    if (typeof payload.gstin === 'string') patch.gstin = payload.gstin.toUpperCase();
+    if (typeof payload.waNumber === 'string') patch.waNumber = payload.waNumber;
+    if (typeof payload.invoicePrefix === 'string') patch.invoicePrefix = payload.invoicePrefix;
+    if (typeof payload.appUserName === 'string') patch.appUserName = payload.appUserName;
+    if (typeof payload.activeTab === 'string') patch.activeTab = payload.activeTab;
+    if (Object.keys(patch).length) store.saveConfig(patch);
+  }
+  cloudSync.pushSnapshotNow();
+  return { ok: true };
 });
 
 ipcMain.handle('admin:getInfo', async () => ({ ...remoteAdmin.getInfo(), tunnel: tunnelManager.getInfo() }));
@@ -437,6 +593,7 @@ ipcMain.handle('admin:setLock', async (_e, { locked, message }) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('admin:lock', { locked: !!locked, message: store.getConfig().appLockMessage });
   }
+  cloudSync.pushSnapshotNow();
   return { ...remoteAdmin.getInfo(), tunnel: tunnelManager.getInfo() };
 });
 
@@ -448,11 +605,12 @@ app.whenReady().then(() => {
   scheduler.start();
   watcher.start();
   remoteAdmin.start();
+  cloudSync.start();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow(false);
     else showMainWindow();
   });
 });
 
-app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); tunnelManager.stop(); remoteAdmin.stop(); });
+app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); cloudSync.stop(); tunnelManager.stop(); remoteAdmin.stop(); });
 app.on('window-all-closed', () => { if (isQuitting) app.quit(); });

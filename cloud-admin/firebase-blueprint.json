@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "PCSession": {
+      "title": "PC Session",
+      "description": "Live status, active Windows username, company info, settings, and remote commands for a connected GSTFlow Pro desktop PC.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "description": "Unique device identifier.", "maxLength": 80, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the signed-in PC user.", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "description": "Verified Google email of the signed-in PC user.", "maxLength": 200 },
+        "osUsername": { "type": "string", "description": "Windows/OS username active on the PC.", "maxLength": 100 },
+        "hostname": { "type": "string", "description": "Computer hostname.", "maxLength": 120 },
+        "appUserName": { "type": "string", "description": "Active GSTFlow Pro operator display name.", "maxLength": 120 },
+        "appUserEmail": { "type": "string", "description": "Operator email address.", "maxLength": 200 },
+        "activeCompanyName": { "type": "string", "description": "Company currently open/selected on the PC app.", "maxLength": 160 },
+        "activeCompanyGstin": { "type": "string", "description": "GSTIN of the active company on the PC.", "maxLength": 20 },
+        "activeTab": { "type": "string", "description": "Current view open inside the PC app.", "maxLength": 48 },
+        "appVersion": { "type": "string", "description": "Installed GSTFlow Pro version.", "maxLength": 24 },
+        "platform": { "type": "string", "description": "OS platform (win32, linux, darwin).", "maxLength": 24 },
+        "sessionStatus": { "type": "string", "description": "Session state: active or logged_out.", "maxLength": 24 },
+        "online": { "type": "boolean", "description": "Whether the PC heartbeat is recent." },
+        "lastSeenAt": { "type": "string", "description": "ISO timestamp of last PC heartbeat.", "maxLength": 40 },
+        "appLocked": { "type": "boolean", "description": "Whether the PC app screen is remotely locked." },
+        "appLockMessage": { "type": "string", "description": "Message shown on the locked PC screen.", "maxLength": 300 },
+        "businessName": { "type": "string", "description": "Configured company business name setting.", "maxLength": 160 },
+        "gstin": { "type": "string", "description": "Configured company GSTIN setting.", "maxLength": 20 },
+        "waNumber": { "type": "string", "description": "Configured WhatsApp Business number.", "maxLength": 24 },
+        "invoicePrefix": { "type": "string", "description": "Configured invoice prefix.", "maxLength": 24 },
+        "autoStart": { "type": "boolean", "description": "Launch GSTFlow Pro on Windows startup." },
+        "remindersEnabled": { "type": "boolean", "description": "Background GST reminders toggle." },
+        "unfiledRemindersEnabled": { "type": "boolean", "description": "Unfiled return overdue reminders toggle." },
+        "watchDownloads": { "type": "boolean", "description": "Downloads folder watcher toggle." },
+        "notifyDaysBefore": { "type": "number", "description": "Days before due date to notify." },
+        "clientsCount": { "type": "number", "description": "Total client count on PC." },
+        "activeReminders": { "type": "number", "description": "Active pending reminders count." },
+        "pendingQueue": { "type": "number", "description": "Pending WhatsApp queue items." },
+        "overdueCount": { "type": "number", "description": "Overdue unfiled GST alerts count." },
+        "pendingCommand": { "type": "object", "description": "Next queued remote command for the PC." },
+        "lastCommandAck": { "type": "object", "description": "Acknowledgement for the last executed command." },
+        "updatedAt": { "type": "string", "description": "ISO timestamp of last document update.", "maxLength": 40 }
+      },
+      "required": ["deviceId", "ownerId", "sessionStatus", "lastSeenAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Audit trail of PC heartbeats, logins, remote setting changes, lock/unlock, and logouts.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID owning the PC session.", "maxLength": 128 },
+        "deviceId": { "type": "string", "description": "Source device ID.", "maxLength": 80 },
+        "osUsername": { "type": "string", "description": "PC OS username at event time.", "maxLength": 100 },
+        "companyName": { "type": "string", "description": "Company name active at event time.", "maxLength": 160 },
+        "type": { "type": "string", "description": "Event type identifier.", "maxLength": 64 },
+        "status": { "type": "string", "description": "info, success, warning, or error.", "maxLength": 16 },
+        "message": { "type": "string", "description": "Human-readable audit message.", "maxLength": 500 },
+        "actorEmail": { "type": "string", "description": "Email of the user or developer triggering the event.", "maxLength": 200 },
+        "timestamp": { "type": "string", "description": "ISO timestamp.", "maxLength": 40 }
+      },
+      "required": ["ownerId", "deviceId", "type", "status", "message", "timestamp"]
+    },
+    "AdminPreference": {
+      "title": "Admin Preference",
+      "description": "Per-user console preferences stored by the signed-in developer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the preference owner.", "maxLength": 128 },
+        "defaultLockMessage": { "type": "string", "description": "Default lock screen message.", "maxLength": 240 },
+        "autoRefreshSec": { "type": "number", "description": "Console refresh cadence in seconds." },
+        "compactMode": { "type": "boolean", "description": "Compact card layout preference." },
+        "updatedAt": { "type": "string", "description": "ISO timestamp.", "maxLength": 40 }
+      },
+      "required": ["ownerId", "defaultLockMessage", "autoRefreshSec", "compactMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/pcSessions/{deviceId}": {
+      "schema": "PCSession",
+      "description": "Connected Windows PC sessions (server-written via Admin SDK; owner/admin readable)."
+    },
+    "/activityLogs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Remote control and PC session audit logs (server-written via Admin SDK; owner/admin readable)."
+    },
+    "/adminPreferences/{uid}": {
+      "schema": "AdminPreference",
+      "description": "Developer console preferences owned by each signed-in user."
+    }
+  }
+}

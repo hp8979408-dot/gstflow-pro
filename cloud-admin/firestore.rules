@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection /pcSessions/{deviceId} (server-owned writes via Admin SDK; ID: ^[a-zA-Z0-9_-]{6,80}$)
+//     -> fields: deviceId (string, req), ownerId (string, req), ownerEmail (string), osUsername (string),
+//        hostname (string), appUserName (string), appUserEmail (string), activeCompanyName (string),
+//        activeCompanyGstin (string), activeTab (string), appVersion (string), platform (string),
+//        sessionStatus (string: active|logged_out, req), online (bool), lastSeenAt (string, req),
+//        appLocked (bool), appLockMessage (string), businessName (string), gstin (string), waNumber (string),
+//        invoicePrefix (string), autoStart (bool), remindersEnabled (bool), unfiledRemindersEnabled (bool),
+//        watchDownloads (bool), notifyDaysBefore (number), clientsCount (number), activeReminders (number),
+//        pendingQueue (number), overdueCount (number), pendingCommand (map|null), lastCommandAck (map|null), updatedAt (string)
+//   Collection /activityLogs/{logId} (server-owned writes via Admin SDK)
+//     -> fields: ownerId (string, req), deviceId (string, req), osUsername (string), companyName (string),
+//        type (string, req), status (string: info|success|warning|error, req), message (string, req),
+//        actorEmail (string), timestamp (string, req)
+//   Collection /adminPreferences/{uid} (user-owned client document)
+//     -> fields: ownerId (string, req, immutable, == uid), defaultLockMessage (string, req, <= 240),
+//        autoRefreshSec (number, req, 5..120), compactMode (bool, req), updatedAt (string, req, ISO timestamp)
+//
+// Access Matrix:
+//   /pcSessions/{deviceId}   -> get, list: signed-in owner (resource.data.ownerId == request.auth.uid) or verified Admin; create, update, delete: denied (server Admin SDK only)
+//   /activityLogs/{logId}    -> get, list: signed-in owner (resource.data.ownerId == request.auth.uid) or verified Admin; create, update, delete: denied (server Admin SDK only)
+//   /adminPreferences/{uid}  -> get, delete: owner (uid == request.auth.uid); list: denied; create, update: owner + strict schema validation + immutable ownerId
+//   /{document=**}           -> all access denied by default
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ankitdangi8866@gmail.com';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoString(val) {
+      return val is string
+        && val.size() >= 20
+        && val.size() <= 40
+        && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?Z$');
+    }
+
+    function isValidAdminPreference(data) {
+      return hasRequiredFields(['ownerId', 'defaultLockMessage', 'autoRefreshSec', 'compactMode', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'defaultLockMessage', 'autoRefreshSec', 'compactMode', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.defaultLockMessage is string
+        && data.defaultLockMessage.size() >= 1
+        && data.defaultLockMessage.size() <= 240
+        && data.autoRefreshSec is number
+        && data.autoRefreshSec >= 5
+        && data.autoRefreshSec <= 120
+        && data.compactMode is bool
+        && isValidIsoString(data.updatedAt);
+    }
+
+    // Connected Windows PC sessions: written strictly by backend Admin SDK after verifyIdToken
+    match /pcSessions/{deviceId} {
+      allow get, list: if isAuthenticated()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create, update, delete: if false;
+    }
+
+    // Remote control & PC audit trail: written strictly by backend Admin SDK
+    match /activityLogs/{logId} {
+      allow get, list: if isAuthenticated()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create, update, delete: if false;
+    }
+
+    // Per-user Developer Console preferences
+    match /adminPreferences/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && request.resource.data.ownerId == uid
+        && isValidAdminPreference(request.resource.data);
+      allow update: if isOwner(uid)
+        && isValidAdminPreference(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId']);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

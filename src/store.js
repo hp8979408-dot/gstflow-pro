@@ -122,7 +122,13 @@ function defaultConfig() {
     gspTrackEndpoint: '/returns/v1.0/track',
     waApiVersion: 'v21.0',
     waAutoSendEnabled: true,
-    businessName: 'Sharma Tax & Trade Co.'
+    businessName: 'Sharma Tax & Trade Co.',
+    gstin: '27AABCU9603R1ZN',
+    waNumber: '919820012345',
+    invoicePrefix: 'STT/26-27/',
+    appUserName: '',
+    activeTab: 'dashboard',
+    cloudLoggedOut: false
   };
 }
 

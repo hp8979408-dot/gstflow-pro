@@ -1,0 +1,18 @@
+{
+  "name": "gstflow-admin-hub",
+  "version": "4.0.0",
+  "description": "GSTFlow Pro v4.0 Developer Mobile Admin Console & PC Session Sync Backend (Made by Ankit Patel)",
+  "main": "server.js",
+  "author": "Ankit Patel",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  }
+}

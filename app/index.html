@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%231d4ed8%27/%3E%3Cpath d=%27M12 3l7 3v5c0 4.5-3 7.8-7 9.5C8 18.8 5 15.5 5 11V6l7-3z%27 stroke=%27%23d4af37%27 stroke-width=%271.6%27 fill=%27none%27/%3E%3Cpath d=%27M8.5 12l2.3 2.4 4.7-5%27 stroke=%27%236ee7b7%27 stroke-width=%272%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
-  <title>GSTFlow Pro v3.6 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v4.0 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -149,7 +149,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.6 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v4.0 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -159,9 +159,10 @@
           <span id="runtime-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Web Suite</span>
         </div>
         <div class="text-[var(--muted-foreground)] truncate" id="sidebar-biz-name">Sharma Tax &amp; Trade</div>
+        <div class="text-[11px] text-[var(--muted-foreground)] truncate hidden" id="sidebar-pc-user"></div>
         <div class="mt-2 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Executive v3.6</div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Executive v4.0</div>
             <div class="text-xs font-bold truncate" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
           </div>
           <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 16%, transparent);color:var(--chart-4, var(--warning))">
@@ -213,7 +214,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v3.6.0 — Automated India GST 2.0 Suite</span>
+        <span>GSTFlow Pro v4.0.0 — Automated India GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -894,7 +895,7 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.6';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v4.0';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
@@ -922,6 +923,23 @@
         });
         if (window.gstDesktop.onAutomationUpdated) window.gstDesktop.onAutomationUpdated(() => {
           if (this.tab === 'automation') this.loadDesktopAutomation();
+        });
+        if (window.gstDesktop.onCloudStatus) window.gstDesktop.onCloudStatus((cs) => {
+          this.cloudStatus = cs;
+          this.updateSidebarIdentity();
+          if (this.tab === 'settings') this.loadCloudHubUI();
+        });
+        if (window.gstDesktop.onCloudLogout) window.gstDesktop.onCloudLogout((info) => {
+          this.setCloudLogoutOverlay(!!info?.loggedOut, info?.reason || '');
+        });
+        if (window.gstDesktop.onCloudSettings) window.gstDesktop.onCloudSettings((patch) => {
+          this.applyRemoteSettings(patch || {});
+        });
+        if (window.gstDesktop.getCloudStatus) window.gstDesktop.getCloudStatus().then((cs) => {
+          this.cloudStatus = cs;
+          this.updateSidebarIdentity();
+          if (cs?.cloudLoggedOut) this.setCloudLogoutOverlay(true, cs.appLockMessage || 'Signed out remotely by Developer.');
+          this.pushCloudProfile();
         });
       }
       document.getElementById('global-period').value = this.state.period || '2026-12';
@@ -984,6 +1002,7 @@
 
     navigate(t) {
       this.tab = t;
+      if (this.pushCloudProfile) this.pushCloudProfile();
       this.renderNav();
       this.render();
       window.scrollTo({ top:0, behavior:'instant' });
@@ -1167,7 +1186,7 @@
         case 'automation': this.renderAutomation(mv); break;
         case 'reminders': this.renderReminders(mv); break;
         case 'excel': this.renderExcel(mv); break;
-        case 'settings': this.renderSettings(mv); this.loadDevAdminUI(); break;
+        case 'settings': this.renderSettings(mv); this.loadCloudHubUI(); this.loadDevAdminUI(); break;
       }
       // Subtle staggered entrance & animated counters on every page switch
       const rootWrap = mv.firstElementChild;
@@ -3329,7 +3348,7 @@
                           <button onclick="app.instantRunClient('${c.id}','gstr1_reminder')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] w-full">Send GSTR-1</button>
                           <button onclick="app.instantRunClient('${c.id}','gstr2b')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] w-full">Fetch 2B + WA</button>
                           <button onclick="app.instantRunClient('${c.id}','gstr3b')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] w-full">Save 3B Name</button>
-                          <button onclick="app.instantRunClient('${c.id}','challan')" class="px-2 py-1 rounded bg-[var(--success)]/15 text-[var(--success)] font-medium w-full">Challan + WA</button>
+                          <button onclick="app.instantRunClient('${c.id}','challan')" class="px-2 py-1 rounded border border-[var(--success)]/40 bg-[var(--success)]/15 text-[var(--success)] font-medium w-full hover:bg-[var(--success)]/25">Challan + WA</button>
                         </div>
                       </td>
                     </tr>`;
@@ -3757,6 +3776,7 @@
                 <label class="sm:col-span-2 space-y-1"><span class="text-[var(--muted-foreground)]">Address</span><input name="address" value="${esc(p.address)}" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
                 <label class="sm:col-span-2 space-y-1"><span class="text-[var(--muted-foreground)]">Bank &amp; IFSC Details</span><input name="bank" value="${esc(p.bank)}" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
                 <label class="space-y-1"><span class="text-[var(--muted-foreground)]">UPI ID</span><input name="upi" value="${esc(p.upi)}" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
+                <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Active PC Operator / User Name</span><input name="operatorName" value="${esc(p.operatorName||'')}" placeholder="e.g. Rahul Sharma" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
                 <label class="flex items-center gap-2 pt-5"><input type="checkbox" name="waGreenBadge" ${p.waGreenBadge?'checked':''}/> Show Verified Green Badge</label>
               </div>
               <div class="flex flex-wrap justify-between gap-2 pt-2">
@@ -3772,7 +3792,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.6.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.0.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3806,27 +3826,44 @@
               <button onclick="app.downloadWinKitFile('build-windows.bat')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">build-windows.bat</button>
               <button onclick="app.downloadWinKitFile('BUILD_WINDOWS_EXE.md')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Guide (.md)</button>
             </div>
-            <div class="mt-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+            <div class="mt-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-sm flex items-center gap-2">${ic('phone','w-4 h-4 text-[var(--primary)]')}<span>Developer Mobile Remote App</span></div>
-                <span id="dev-admin-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Desktop EXE Feature</span>
+                <div class="font-semibold text-sm flex items-center gap-2">${ic('phone','w-4 h-4 text-[var(--primary)]')}<span>Default Cloud Auto-Connect (4G/5G &amp; Wi-Fi)</span></div>
+                <span id="cloud-hub-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success)]/15 text-[var(--success)]">Built-In Default</span>
               </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">Monitor live activity, pause automation, lock/unlock, or close this PC app from the <strong>GSTFlow Admin Android APK</strong> — works on <strong>same Wi-Fi</strong> or <strong>4G/5G outside the office</strong> via encrypted Cloudflare HTTPS tunnel (PIN-protected).</p>
-              <div id="dev-admin-details" class="text-[11px] space-y-1.5 font-mono">
-                <div class="text-[var(--muted-foreground)]">Install the Windows EXE to enable the live LAN admin server on port 4877.</div>
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">This PC app and the <strong>GSTFlow Admin Android APK v4.0</strong> are <strong>connected by default</strong> — zero manual URL or tunnel setup required. Sign in once with Google to link this PC so mobile shows the active PC username &amp; company, lets you edit PC settings remotely, and supports 1-tap remote logout.</p>
+              <div id="cloud-hub-details" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] space-y-1">
+                <div>Mobile Console URL: <strong class="font-mono text-[var(--link)] break-all">https://gstflow-admin-hub-926254607223.asia-southeast1.run.app</strong> <button type="button" onclick="copyText('https://gstflow-admin-hub-926254607223.asia-southeast1.run.app','Mobile Console URL copied!')" class="underline ml-1">Copy</button></div>
+                <div class="text-[var(--muted-foreground)]">Install Windows EXE v4.0 and click <strong>Sign in with Google</strong> once to activate live sync.</div>
               </div>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="app.toggleDevAdmin()" id="dev-admin-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium text-[11px]">Enable Wi-Fi Access</button>
-                <button type="button" onclick="app.toggleTunnel4G()" id="dev-tunnel-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--success)] text-white font-semibold text-[11px]">Enable 4G/5G (HTTPS)</button>
-                <button type="button" onclick="app.regenDevPin()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Regenerate PIN</button>
-                <button type="button" onclick="app.setLockOverlay(true,'Preview lock screen — triggered locally.',true)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Preview Lock Screen</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="app.cloudLinkSignIn()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-[11px]">Sign in with Google (Link PC)</button>
+                <button type="button" onclick="app.cloudLinkSignOut()" class="px-3 py-1.5 rounded-lg border border-[var(--error)]/40 text-[var(--error)] hover:bg-[var(--error)]/10 font-medium text-[11px]">Sign Out PC</button>
+                <button type="button" onclick="app.setLockOverlay(true,'Preview lock screen — triggered locally.',true)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Preview Lock</button>
               </div>
+              <details class="pt-2 border-t border-[var(--border)]">
+                <summary class="cursor-pointer text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Optional Local Wi-Fi / Tunnel Fallback (Port 4877)</summary>
+                <div class="pt-2.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-[var(--muted-foreground)]">LAN Server Status</span>
+                    <span id="dev-admin-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">OFF</span>
+                  </div>
+                  <div id="dev-admin-details" class="text-[11px] space-y-1 font-mono">
+                    <div class="text-[var(--muted-foreground)] font-sans">Only needed if you want offline LAN-only control without internet.</div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="app.toggleDevAdmin()" id="dev-admin-toggle" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium text-[11px]">Enable Wi-Fi Access</button>
+                    <button type="button" onclick="app.toggleTunnel4G()" id="dev-tunnel-toggle" class="px-2.5 py-1 rounded-lg bg-[var(--success)] text-white font-semibold text-[11px]">Enable 4G/5G Tunnel</button>
+                    <button type="button" onclick="app.regenDevPin()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Regenerate PIN</button>
+                  </div>
+                </div>
+              </details>
             </div>
             <div class="mt-3 p-3.5 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3" style="background:linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--background)), color-mix(in srgb, var(--chart-4, var(--warning)) 10%, var(--background)))">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
                 <div>
-                  <div class="font-bold text-sm">GSTFlow Pro v3.6.0 — Executive Edition</div>
+                  <div class="font-bold text-sm">GSTFlow Pro v4.0.0 — Executive Edition</div>
                   <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
                 </div>
               </div>
@@ -3843,6 +3880,91 @@
       if (pBtn) pBtn.classList.toggle('hidden', !isPreview);
       ov.classList.toggle('hidden', !locked);
       ov.classList.toggle('flex', !!locked);
+    },
+    setCloudLogoutOverlay(loggedOut, reason='') {
+      const ov = document.getElementById('cloud-logout-overlay');
+      if (!ov) return;
+      if (reason) { const m = document.getElementById('cloud-logout-msg'); if (m) m.textContent = reason; }
+      ov.classList.toggle('hidden', !loggedOut);
+      ov.classList.toggle('flex', !!loggedOut);
+    },
+    updateSidebarIdentity() {
+      const bn = document.getElementById('sidebar-biz-name');
+      if (bn) bn.textContent = this.state?.profile?.bizName || 'GSTFlow Pro';
+      const pu = document.getElementById('sidebar-pc-user');
+      if (pu && this.cloudStatus) {
+        const label = this.state?.profile?.operatorName || this.cloudStatus.displayName || this.cloudStatus.osUsername || '';
+        const dot = this.cloudStatus.connected ? '🟢' : '⚪';
+        pu.textContent = label ? `${dot} ${label} (${this.cloudStatus.osUsername || 'PC'})` : '';
+        pu.classList.toggle('hidden', !label);
+      }
+    },
+    pushCloudProfile() {
+      if (!window.gstDesktop?.cloudPushProfile || !this.state?.profile) return;
+      const p = this.state.profile;
+      window.gstDesktop.cloudPushProfile({
+        businessName: p.bizName || '',
+        gstin: p.gstin || '',
+        waNumber: p.waNumber || '',
+        invoicePrefix: p.prefix || '',
+        appUserName: p.operatorName || '',
+        activeTab: this.tab || 'dashboard'
+      });
+    },
+    applyRemoteSettings(patch) {
+      if (!patch || !this.state?.profile) return;
+      const p = this.state.profile;
+      if (typeof patch.businessName === 'string' && patch.businessName) p.bizName = patch.businessName;
+      if (typeof patch.gstin === 'string') p.gstin = patch.gstin;
+      if (typeof patch.waNumber === 'string') p.waNumber = patch.waNumber;
+      if (typeof patch.invoicePrefix === 'string') p.prefix = patch.invoicePrefix;
+      if (typeof patch.appUserName === 'string') p.operatorName = patch.appUserName;
+      this.save(false);
+      this.updateSidebarIdentity();
+      if (this.tab === 'settings' || this.tab === 'dashboard') this.render();
+      toast('Settings updated remotely from Developer Mobile!', 'info');
+    },
+    async loadCloudHubUI() {
+      if (!window.gstDesktop?.getCloudStatus) return;
+      const cs = await window.gstDesktop.getCloudStatus();
+      this.cloudStatus = cs;
+      this.updateSidebarIdentity();
+      const pill = document.getElementById('cloud-hub-pill');
+      const det = document.getElementById('cloud-hub-details');
+      if (pill) {
+        if (cs.connected && cs.sessionStatus === 'active') {
+          pill.textContent = 'LIVE • Connected';
+          pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success)]/15 text-[var(--success)]';
+        } else if (cs.cloudLoggedOut) {
+          pill.textContent = 'Signed Out';
+          pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--error)]/15 text-[var(--error)]';
+        } else {
+          pill.textContent = 'Ready — Sign In Once';
+          pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--warning)]/15 text-[var(--warning)]';
+        }
+      }
+      if (det) {
+        const url = cs.cloudUrl || 'https://gstflow-admin-hub-926254607223.asia-southeast1.run.app';
+        det.innerHTML = `
+          <div>Mobile Console URL: <strong class="font-mono text-[var(--link)] break-all">${esc(url)}</strong> <button type="button" onclick="copyText('${esc(url)}','Mobile Console URL copied!')" class="underline ml-1">Copy</button></div>
+          <div>PC OS Username: <strong>${esc(cs.osUsername||'Windows')}</strong> (${esc(cs.hostname||'PC')}) • Operator: <strong>${esc(this.state?.profile?.operatorName||cs.displayName||cs.osUsername||'—')}</strong></div>
+          <div>Active Company: <strong>${esc(this.state?.profile?.bizName||'—')}</strong> • GSTIN: <span class="font-mono">${esc(this.state?.profile?.gstin||'—')}</span></div>
+          <div>Linked Account: <strong>${esc(cs.email||'Not linked yet')}</strong>${cs.lastSyncAt ? ` • Last sync: ${esc(new Date(cs.lastSyncAt).toLocaleTimeString())}` : ''}</div>
+          ${cs.error ? `<div class="text-[var(--error)]">${esc(cs.error)}</div>` : ''}
+        `;
+      }
+    },
+    async cloudLinkSignIn() {
+      if (!window.gstDesktop?.cloudSignIn) return toast('Run the Windows EXE v4.0 to link your PC via Google Sign-In.', 'info');
+      const res = await window.gstDesktop.cloudSignIn();
+      if (res?.ok === false) toast(res.message || 'Unable to open Google Sign-In.', 'error');
+      else toast('Complete Google Sign-In in the popup window to link this PC!', 'info');
+    },
+    async cloudLinkSignOut() {
+      if (!window.gstDesktop?.cloudSignOut) return toast('Available inside Windows EXE v4.0.', 'info');
+      await window.gstDesktop.cloudSignOut();
+      toast('Signed out of GSTFlow Cloud on this PC.', 'info');
+      this.loadCloudHubUI();
     },
     async loadDevAdminUI() {
       if (!window.gstDesktop?.getAdminInfo) return;
@@ -3902,9 +4024,10 @@
         bizName:fd.get('bizName'), gstin:String(fd.get('gstin')).toUpperCase(),
         waNumber:String(fd.get('waNumber')).replace(/\D/g,''), waDisplayName:fd.get('waDisplayName'),
         state:fd.get('state'), prefix:fd.get('prefix'), address:fd.get('address'), bank:fd.get('bank'), upi:fd.get('upi'),
+        operatorName:String(fd.get('operatorName')||'').trim(),
         waGreenBadge:!!fd.get('waGreenBadge')
       };
-      this.save(); this.render(); toast('Business profile saved', 'success');
+      this.save(); this.pushCloudProfile(); this.updateSidebarIdentity(); this.render(); toast('Business profile saved & synced!', 'success');
     },
     exportFullBackup() {
       downloadBlob(new Blob([JSON.stringify(this.state,null,2)], { type:'application/json' }), `GSTFlow_Full_Backup_${TODAY}.json`);
@@ -3918,7 +4041,7 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'3.6.0',
+        name:'gstflow-pro', version:'4.0.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },
@@ -4063,6 +4186,21 @@ contextBridge.exposeInMainWorld('gstDesktop', {
       </div>
       <div class="text-[11px] text-[var(--muted-foreground)]">Unlock remotely from the GSTFlow Developer Mobile Console.</div>
       <button id="dev-lock-preview-close" onclick="app.setLockOverlay(false)" class="hidden px-4 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">Exit Lock Preview</button>
+    </div>
+  </div>
+  <!-- Developer Remote Logout Overlay -->
+  <div id="cloud-logout-overlay" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+    <div class="max-w-md w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-4 shadow-2xl modal-enter">
+      <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center" style="background:rgba(244,63,94,0.18);color:#fb7185;border:1px solid rgba(244,63,94,0.4)">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <div>
+        <div class="text-[11px] uppercase tracking-[0.14em] font-bold" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
+        <h2 class="text-lg font-bold mt-1">PC Session Signed Out</h2>
+        <p id="cloud-logout-msg" class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">Your session was signed out remotely by the Developer (Ankit Patel).</p>
+      </div>
+      <button type="button" onclick="app.cloudLinkSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">Sign in with Google to Resume</button>
+      <div class="text-[11px] text-[var(--muted-foreground)]">Your local GST data remains safely preserved on this PC.</div>
     </div>
   </div>
 </body>
