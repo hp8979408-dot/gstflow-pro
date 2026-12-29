@@ -10,6 +10,7 @@ const waCloud = require('./src/whatsappCloud');
 const { DownloadsWatcher } = require('./src/downloadsWatcher');
 const { AutomationScheduler } = require('./src/scheduler');
 const { RemoteAdminServer } = require('./src/remoteAdmin');
+const { TunnelManager } = require('./src/tunnelManager');
 
 let mainWindow = null;
 let waWindow = null;
@@ -96,7 +97,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.5 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v3.6 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -169,7 +170,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.5 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v3.6 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -180,7 +181,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.5 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.6 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -374,7 +375,7 @@ const remoteAdmin = new RemoteAdminServer({
     const logs = store.getLogs();
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
     return {
-      version: 'v3.5.0',
+      version: 'v3.6.0',
       appLocked: !!cfg.appLocked,
       appLockMessage: cfg.appLockMessage || '',
       remindersEnabled: !!cfg.remindersEnabled,
@@ -407,15 +408,36 @@ const remoteAdmin = new RemoteAdminServer({
   }
 });
 
-ipcMain.handle('admin:getInfo', async () => remoteAdmin.getInfo());
-ipcMain.handle('admin:setEnabled', async (_e, enabled) => remoteAdmin.setEnabled(enabled));
-ipcMain.handle('admin:regenPin', async () => remoteAdmin.regeneratePin());
+const tunnelManager = new TunnelManager({
+  onUpdate: (info) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('admin:tunnel', info);
+    }
+  }
+});
+
+ipcMain.handle('admin:getInfo', async () => ({ ...remoteAdmin.getInfo(), tunnel: tunnelManager.getInfo() }));
+ipcMain.handle('admin:setEnabled', async (_e, enabled) => {
+  const info = remoteAdmin.setEnabled(enabled);
+  if (!enabled) tunnelManager.stop();
+  return { ...info, tunnel: tunnelManager.getInfo() };
+});
+ipcMain.handle('admin:startTunnel', async () => {
+  remoteAdmin.setEnabled(true);
+  const t = await tunnelManager.start(remoteAdmin.getInfo().port);
+  return { ...remoteAdmin.getInfo(), tunnel: t };
+});
+ipcMain.handle('admin:stopTunnel', async () => {
+  const t = tunnelManager.stop();
+  return { ...remoteAdmin.getInfo(), tunnel: t };
+});
+ipcMain.handle('admin:regenPin', async () => ({ ...remoteAdmin.regeneratePin(), tunnel: tunnelManager.getInfo() }));
 ipcMain.handle('admin:setLock', async (_e, { locked, message }) => {
   store.saveConfig({ appLocked: !!locked, ...(message ? { appLockMessage: message } : {}) });
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('admin:lock', { locked: !!locked, message: store.getConfig().appLockMessage });
   }
-  return remoteAdmin.getInfo();
+  return { ...remoteAdmin.getInfo(), tunnel: tunnelManager.getInfo() };
 });
 
 app.whenReady().then(() => {
@@ -432,5 +454,5 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); remoteAdmin.stop(); });
+app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); tunnelManager.stop(); remoteAdmin.stop(); });
 app.on('window-all-closed', () => { if (isQuitting) app.quit(); });

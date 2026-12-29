@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gstDesktop', {
   isElectron: true,
-  version: '3.5.0',
+  version: '3.6.0',
   platform: process.platform,
   // Document vault
   saveClientDoc: (payload) => ipcRenderer.invoke('doc:save', payload),
@@ -35,9 +35,11 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   markQueueSent: (id) => ipcRenderer.invoke('automation:markQueueSent', id),
   runChecksNow: () => ipcRenderer.invoke('automation:runChecksNow'),
   testPipeline: (client) => ipcRenderer.invoke('automation:testPipeline', client),
-  // Developer Remote Admin
+  // Developer Remote Admin + 4G/5G HTTPS Tunnel
   getAdminInfo: () => ipcRenderer.invoke('admin:getInfo'),
   setAdminEnabled: (enabled) => ipcRenderer.invoke('admin:setEnabled', enabled),
+  startTunnel: () => ipcRenderer.invoke('admin:startTunnel'),
+  stopTunnel: () => ipcRenderer.invoke('admin:stopTunnel'),
   regenAdminPin: () => ipcRenderer.invoke('admin:regenPin'),
   setAdminLock: (payload) => ipcRenderer.invoke('admin:setLock', payload),
   // Events from main
@@ -45,5 +47,6 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   onAutomationUpdated: (cb) => ipcRenderer.on('automation:updated', (_e, item) => cb(item)),
   onFileAutoFiled: (cb) => ipcRenderer.on('automation:fileFiled', (_e, info) => cb(info)),
   onFilingUpdated: (cb) => ipcRenderer.on('filing:updated', (_e, map) => cb(map)),
-  onLockState: (cb) => ipcRenderer.on('admin:lock', (_e, info) => cb(info))
+  onLockState: (cb) => ipcRenderer.on('admin:lock', (_e, info) => cb(info)),
+  onTunnelUpdated: (cb) => ipcRenderer.on('admin:tunnel', (_e, info) => cb(info))
 });

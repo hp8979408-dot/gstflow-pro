@@ -1,5 +1,9 @@
 node_modules/
 dist/
+android-admin/build/
+*.jks
+*.keystore
+*.apk
 *.log
 .DS_Store
 Thumbs.db

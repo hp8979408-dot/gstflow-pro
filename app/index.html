@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%231d4ed8%27/%3E%3Cpath d=%27M12 3l7 3v5c0 4.5-3 7.8-7 9.5C8 18.8 5 15.5 5 11V6l7-3z%27 stroke=%27%23d4af37%27 stroke-width=%271.6%27 fill=%27none%27/%3E%3Cpath d=%27M8.5 12l2.3 2.4 4.7-5%27 stroke=%27%236ee7b7%27 stroke-width=%272%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
-  <title>GSTFlow Pro v3.5 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v3.6 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -149,7 +149,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.5 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.6 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -161,7 +161,7 @@
         <div class="text-[var(--muted-foreground)] truncate" id="sidebar-biz-name">Sharma Tax &amp; Trade</div>
         <div class="mt-2 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Executive v3.5</div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Executive v3.6</div>
             <div class="text-xs font-bold truncate" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
           </div>
           <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 16%, transparent);color:var(--chart-4, var(--warning))">
@@ -213,7 +213,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v3.5.0 — Automated India GST 2.0 Suite</span>
+        <span>GSTFlow Pro v3.6.0 — Automated India GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -894,11 +894,12 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.5';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.6';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
         if (window.gstDesktop.syncFilingStatus) window.gstDesktop.syncFilingStatus(this.state.filingStatus || {});
+        if (window.gstDesktop.onTunnelUpdated) window.gstDesktop.onTunnelUpdated(() => { if (this.tab === 'settings') this.loadDevAdminUI(); });
         if (window.gstDesktop.onLockState) window.gstDesktop.onLockState((info) => this.setLockOverlay(!!info.locked, info.message, false));
         if (window.gstDesktop.getAdminInfo) window.gstDesktop.getAdminInfo().then((ai) => { if (ai && ai.appLocked) this.setLockOverlay(true, ai.appLockMessage, false); });
         if (window.gstDesktop.onFilingUpdated) window.gstDesktop.onFilingUpdated((map) => {
@@ -2993,7 +2994,7 @@
       this.save(); this.render(); toast('Document removed', 'info');
     },
 
-    // ================= 5B. MONTH-WISE FILING STATUS TRACKER (v3.5) =================
+    // ================= 5B. MONTH-WISE FILING STATUS TRACKER (v3.6) =================
     fyMonthsList(fy = this.filingFY) {
       const startY = Number((fy || '2026-27').split('-')[0]) || 2026;
       const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -3771,7 +3772,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.5.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.6.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3810,12 +3811,13 @@
                 <div class="font-semibold text-sm flex items-center gap-2">${ic('phone','w-4 h-4 text-[var(--primary)]')}<span>Developer Mobile Remote App</span></div>
                 <span id="dev-admin-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Desktop EXE Feature</span>
               </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">Monitor live activity, pause automation, lock/unlock the screen, or close this PC app directly from your phone on the <strong>same Wi-Fi</strong> (PIN-protected, rate-limited).</p>
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">Monitor live activity, pause automation, lock/unlock, or close this PC app from the <strong>GSTFlow Admin Android APK</strong> — works on <strong>same Wi-Fi</strong> or <strong>4G/5G outside the office</strong> via encrypted Cloudflare HTTPS tunnel (PIN-protected).</p>
               <div id="dev-admin-details" class="text-[11px] space-y-1.5 font-mono">
                 <div class="text-[var(--muted-foreground)]">Install the Windows EXE to enable the live LAN admin server on port 4877.</div>
               </div>
               <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="app.toggleDevAdmin()" id="dev-admin-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium text-[11px]">Enable Mobile Access</button>
+                <button type="button" onclick="app.toggleDevAdmin()" id="dev-admin-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium text-[11px]">Enable Wi-Fi Access</button>
+                <button type="button" onclick="app.toggleTunnel4G()" id="dev-tunnel-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--success)] text-white font-semibold text-[11px]">Enable 4G/5G (HTTPS)</button>
                 <button type="button" onclick="app.regenDevPin()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Regenerate PIN</button>
                 <button type="button" onclick="app.setLockOverlay(true,'Preview lock screen — triggered locally.',true)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Preview Lock Screen</button>
               </div>
@@ -3824,7 +3826,7 @@
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
                 <div>
-                  <div class="font-bold text-sm">GSTFlow Pro v3.5.0 — Executive Edition</div>
+                  <div class="font-bold text-sm">GSTFlow Pro v3.6.0 — Executive Edition</div>
                   <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
                 </div>
               </div>
@@ -3849,12 +3851,20 @@
       const det = document.getElementById('dev-admin-details');
       const btn = document.getElementById('dev-admin-toggle');
       if (pill) { pill.textContent = ai.running ? 'LIVE (Port ' + ai.port + ')' : 'OFF'; pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (ai.running ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'); }
-      if (btn) { btn.textContent = ai.enabled ? 'Disable Mobile Access' : 'Enable Mobile Access'; btn.dataset.enabled = ai.enabled ? '1' : '0'; }
+      const tBtn = document.getElementById('dev-tunnel-toggle');
+      const tun = ai.tunnel || {};
+      if (btn) { btn.textContent = ai.enabled ? 'Disable Server' : 'Enable Wi-Fi Access'; btn.dataset.enabled = ai.enabled ? '1' : '0'; }
+      if (tBtn) {
+        tBtn.textContent = tun.status==='online' ? 'Stop 4G/5G Tunnel' : tun.status==='downloading' ? 'Downloading tunnel...' : tun.status==='starting' ? 'Starting HTTPS...' : 'Enable 4G/5G (HTTPS)';
+        tBtn.dataset.online = tun.status==='online' ? '1' : '0';
+      }
       if (det) {
-        const url = ai.urls?.[0] || ai.localUrl;
+        const lanUrl = ai.urls?.[0] || ai.localUrl;
+        const pubLine = tun.publicUrl ? `<div>4G/5G URL: <strong class="text-[var(--success)]">${esc(tun.publicUrl)}</strong> <button type="button" onclick="copyText('${esc(tun.publicUrl)}','4G/5G HTTPS URL copied!')" class="underline text-[var(--link)] ml-1">Copy</button></div>`
+          : tun.status==='error' ? `<div class="text-[var(--error)] font-sans">4G/5G Tunnel Error: ${esc(tun.lastError||'Check internet connection')}</div>` : '';
         det.innerHTML = ai.running
-          ? `<div>URL: <strong>${esc(url)}</strong> <button type="button" onclick="copyText('${esc(url)}','Mobile Admin URL copied!')" class="underline text-[var(--link)] ml-1">Copy</button></div><div>Pairing PIN: <strong class="text-sm tracking-widest">${esc(ai.pin)}</strong></div><div class="text-[var(--muted-foreground)] font-sans">Open the URL on your phone browser (same Wi-Fi) → Add to Home Screen.</div>`
-          : `<div class="text-[var(--muted-foreground)] font-sans">Toggle "Enable Mobile Access" to launch the PIN-protected Developer Mobile Console.</div>`;
+          ? `${pubLine}<div>Wi-Fi URL: <strong>${esc(lanUrl)}</strong> <button type="button" onclick="copyText('${esc(lanUrl)}','Wi-Fi URL copied!')" class="underline text-[var(--link)] ml-1">Copy</button></div><div>Pairing PIN: <strong class="text-sm tracking-widest">${esc(ai.pin)}</strong></div><div class="text-[var(--muted-foreground)] font-sans">Paste either URL into the <strong>GSTFlow Admin Android APK</strong> (or phone browser) &amp; enter your 6-digit PIN.</div>`
+          : `<div class="text-[var(--muted-foreground)] font-sans">Click "Enable Wi-Fi Access" (same Wi-Fi) or "Enable 4G/5G (HTTPS)" (outside office, auto-downloads official cloudflared.exe).</div>`;
       }
     },
     async toggleDevAdmin() {
@@ -3863,6 +3873,20 @@
       const next = btn?.dataset.enabled !== '1';
       await window.gstDesktop.setAdminEnabled(next);
       toast(next ? 'Developer Mobile Access enabled!' : 'Developer Mobile Access disabled.', next ? 'success' : 'info');
+      this.loadDevAdminUI();
+    },
+    async toggleTunnel4G() {
+      if (!window.gstDesktop?.startTunnel) return toast('4G/5G HTTPS tunnel runs inside the Windows EXE desktop app.', 'info');
+      const tBtn = document.getElementById('dev-tunnel-toggle');
+      if (tBtn?.dataset.online === '1') {
+        await window.gstDesktop.stopTunnel();
+        toast('4G/5G tunnel stopped.', 'info');
+      } else {
+        toast('Starting encrypted Cloudflare HTTPS tunnel (may download ~25MB on first run)...', 'info');
+        const res = await window.gstDesktop.startTunnel();
+        if (res.tunnel?.publicUrl) toast('4G/5G HTTPS URL is LIVE!', 'success');
+        else if (res.tunnel?.lastError) toast('Tunnel error: ' + res.tunnel.lastError, 'error');
+      }
       this.loadDevAdminUI();
     },
     async regenDevPin() {
@@ -3894,12 +3918,12 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'3.5.0',
+        name:'gstflow-pro', version:'3.6.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },
         build:{ appId:'in.gstflow.pro', productName:'GSTFlow Pro', directories:{ output:'dist' }, files:['main.js','preload.js','app/**/*'], win:{ target:[{ target:'nsis', arch:['x64'] },{ target:'portable', arch:['x64'] }], artifactName:'${productName}-${version}-${arch}.${ext}' }, nsis:{ oneClick:false, perMachine:false, allowToChangeInstallationDirectory:true, createDesktopShortcut:true, createStartMenuShortcut:true, shortcutName:'GSTFlow Pro' }, portable:{ artifactName:'${productName}-Portable-${version}.exe' } },
-        devDependencies:{ electron:'^33.5.0', 'electron-builder':'^25.1.8' }
+        devDependencies:{ electron:'^33.6.0', 'electron-builder':'^25.1.8' }
       }, null, 2);
       const mainJs = `'use strict';
 const { app, BrowserWindow, ipcMain, Notification, shell, Menu } = require('electron');
