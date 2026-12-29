@@ -1,52 +1,88 @@
-/* Standalone light/dark CSS variables for offline Electron Windows EXE build */
-:root {
-  --background: #f4f6f9;
+/* GSTFlow Pro v3.4 — Executive Luxury Offline Theme (Electron Windows EXE) */
+:root, [data-theme="light"] {
+  --background: #f3f5fa;
   --content: #ffffff;
   --card: #ffffff;
-  --sidebar: #f8fafc;
-  --card-border: #e2e8f0;
-  --border: #e2e8f0;
+  --sidebar: #f8f9fc;
+  --card-border: rgba(15, 23, 42, 0.08);
+  --border: rgba(15, 23, 42, 0.10);
   --foreground: #0f172a;
-  --muted-foreground: #64748b;
+  --muted-foreground: #5b667a;
   --placeholder: #94a3b8;
-  --primary: #1d4ed8;
+  --primary: #1e40af;
   --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
+  --secondary: #eef2f7;
   --secondary-foreground: #1e293b;
   --accent: #dbeafe;
   --link: #1d4ed8;
-  --success: #15803d;
-  --warning: #b45309;
+  --success: #059669;
+  --warning: #d97706;
   --error: #dc2626;
   --chart-1: #2563eb;
   --chart-2: #0284c7;
   --chart-3: #0d9488;
-  --chart-4: #d97706;
+  --chart-4: #b8860b;
+  --chart-5: #4f46e5;
+  --chart-6: #64748b;
+  --gold: #b08d2d;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b1120;
-    --content: #0f172a;
-    --card: #111827;
-    --sidebar: #0d1424;
-    --card-border: #1e293b;
-    --border: #1e293b;
+  :root:not([data-theme="light"]) {
+    --background: #070b14;
+    --content: #0c1220;
+    --card: #0f1726;
+    --sidebar: #0a101d;
+    --card-border: rgba(255, 255, 255, 0.075);
+    --border: rgba(255, 255, 255, 0.09);
     --foreground: #f1f5f9;
-    --muted-foreground: #94a3b8;
+    --muted-foreground: #8f9db5;
     --placeholder: #64748b;
     --primary: #3b82f6;
     --primary-foreground: #ffffff;
-    --secondary: #1e293b;
+    --secondary: #172136;
     --secondary-foreground: #e2e8f0;
     --accent: #1e3a8a;
     --link: #60a5fa;
-    --success: #22c55e;
+    --success: #10b981;
     --warning: #f59e0b;
-    --error: #ef4444;
+    --error: #f43f5e;
     --chart-1: #3b82f6;
     --chart-2: #38bdf8;
-    --chart-3: #2dd4bf;
-    --chart-4: #fbbf24;
+    --chart-3: #14b8a6;
+    --chart-4: #d4af37;
+    --chart-5: #818cf8;
+    --chart-6: #94a3b8;
+    --gold: #d4af37;
   }
 }
-body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px; }
+[data-theme="dark"] {
+  --background: #070b14;
+  --content: #0c1220;
+  --card: #0f1726;
+  --sidebar: #0a101d;
+  --card-border: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.09);
+  --foreground: #f1f5f9;
+  --muted-foreground: #8f9db5;
+  --placeholder: #64748b;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #172136;
+  --secondary-foreground: #e2e8f0;
+  --accent: #1e3a8a;
+  --link: #60a5fa;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #f43f5e;
+  --chart-1: #3b82f6;
+  --chart-2: #38bdf8;
+  --chart-3: #14b8a6;
+  --chart-4: #d4af37;
+  --chart-5: #818cf8;
+  --chart-6: #94a3b8;
+  --gold: #d4af37;
+}
+body {
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}

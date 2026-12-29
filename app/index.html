@@ -3,17 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GSTFlow Pro v3.3 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v3.4 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; scroll-behavior: smooth; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fade-in { animation: fadeIn 0.16s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Executive Luxury Elevation & Surfaces */
+    .lux-card {
+      position: relative;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -16px rgba(15, 23, 42, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+    }
+    .lux-card:hover {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 18px 36px -18px color-mix(in srgb, var(--primary) 26%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+    }
+    .lux-lift:hover { transform: translateY(-2px); }
+    .lux-hero {
+      background:
+        radial-gradient(600px circle at 95% 0%, color-mix(in srgb, var(--chart-4, var(--warning)) 14%, transparent), transparent 60%),
+        radial-gradient(560px circle at 0% 100%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 62%),
+        var(--card);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 14px 34px -18px rgba(0,0,0,0.18);
+    }
+    .lux-icon-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lux-card:hover .lux-icon-badge { transform: scale(1.06); }
+    .lux-btn { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.2s ease, background-color 0.16s ease; }
+    .lux-btn:active { transform: scale(0.97); }
+    .lux-btn-primary {
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 78%, var(--chart-5, #4f46e5)));
+      box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+    .lux-btn-primary:hover { box-shadow: 0 8px 20px -4px color-mix(in srgb, var(--primary) 65%, transparent); opacity: 0.96; }
+
+    /* Smooth 60fps Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes modalZoom {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateX(18px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes softShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .fade-in { animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stagger > * { opacity: 0; animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+    .stagger > *:nth-child(2) { animation-delay: 0.06s; }
+    .stagger > *:nth-child(3) { animation-delay: 0.10s; }
+    .stagger > *:nth-child(4) { animation-delay: 0.14s; }
+    .stagger > *:nth-child(5) { animation-delay: 0.18s; }
+    .stagger > *:nth-child(6) { animation-delay: 0.22s; }
+    .stagger > *:nth-child(7) { animation-delay: 0.26s; }
+    .stagger > *:nth-child(8) { animation-delay: 0.30s; }
+    .bar-grow { transform-origin: center 165px; animation: barGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal-enter { animation: modalZoom 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .toast-in { animation: toastSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .lux-shimmer {
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 16%, transparent), transparent);
+      background-size: 200% 100%;
+      animation: softShimmer 3.2s linear infinite;
+    }
+    .nav-item {
+      position: relative;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .nav-item:hover { transform: translateX(2px); }
+    .nav-item.is-active {
+      background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 82%, var(--chart-5, #4f46e5)));
+      color: var(--primary-foreground);
+      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 60%, transparent);
+    }
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute; left: -6px; top: 22%; bottom: 22%; width: 3px; border-radius: 3px;
+      background: var(--chart-4, var(--warning));
+    }
+    #main-view .rounded-xl.border {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -18px rgba(15, 23, 42, 0.14);
+      transition: box-shadow 0.25s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.22,1,0.36,1);
+    }
+    #main-view table tbody tr { transition: background-color 0.16s ease; }
+    #main-view button { transition: transform 0.14s ease, opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease; }
+    #main-view button:active { transform: scale(0.97); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
     @media print {
       body * { visibility: hidden !important; }
       #printable-area, #printable-area * { visibility: visible !important; }
@@ -36,12 +134,15 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] sticky top-0 h-screen">
       <div class="px-4 py-4 border-b border-[var(--border)] flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 14l2 2 4-4"/><path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
+        <div class="w-10 h-10 rounded-xl shrink-0 shadow-md flex items-center justify-center" style="background:linear-gradient(135deg,#1d4ed8,#0f172a);border:1px solid rgba(212,175,55,0.45)">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5l7.5 3.3v5.8c0 4.8-3.2 8.2-7.5 9.9-4.3-1.7-7.5-5.1-7.5-9.9V5.8L12 2.5z" stroke="#d4af37" stroke-width="1.6" fill="rgba(59,130,246,0.22)"/>
+            <path d="M8.6 12.2l2.3 2.4 4.8-5.1" stroke="#6ee7b7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.3 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.4 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -51,7 +152,15 @@
           <span id="runtime-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Web Suite</span>
         </div>
         <div class="text-[var(--muted-foreground)] truncate" id="sidebar-biz-name">Sharma Tax &amp; Trade</div>
-        <div class="pt-1 border-t border-[var(--border)]/60 flex items-center justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Version 3.3.0</span><span class="font-semibold text-[var(--primary)]">Made by Ankit Patel</span></div>
+        <div class="mt-2 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Executive v3.4</div>
+            <div class="text-xs font-bold truncate" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
+          </div>
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 16%, transparent);color:var(--chart-4, var(--warning))">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /></svg>
+          </span>
+        </div>
       </div>
     </aside>
 
@@ -64,8 +173,9 @@
             <div class="lg:hidden w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 14l2 2 4-4"/><path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
             </div>
+            <div id="page-icon-pill" class="hidden sm:inline-flex w-9 h-9 rounded-xl lux-icon-badge shrink-0"></div>
             <div class="min-w-0">
-              <h1 id="page-title" class="text-sm sm:text-base font-semibold leading-tight truncate">Dashboard</h1>
+              <h1 id="page-title" class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">Dashboard</h1>
               <p id="page-subtitle" class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">Overview • Dec 2026 Return Period</p>
             </div>
           </div>
@@ -76,6 +186,7 @@
               <option value="2026-10">Oct 2026</option>
               <option value="ALL">All Periods</option>
             </select>
+            <button onclick="app.toggleTheme()" id="theme-toggle-btn" title="Switch Light / Dark Theme" class="lux-btn h-8 w-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center justify-center shrink-0" aria-label="Toggle theme"></button>
             <button onclick="app.navigate('reminders')" title="Local GST Reminders" class="relative h-8 px-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-1.5 text-xs">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
               <span id="bell-count" class="px-1.5 py-0.2 rounded-full bg-[var(--error)] text-white text-xs font-semibold hidden">0</span>
@@ -95,7 +206,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v3.3.0 — Automated India GST 2.0 Suite</span>
+        <span>GSTFlow Pro v3.4.0 — Automated India GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -106,7 +217,7 @@
 
   <!-- Universal Modal -->
   <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-[1px]">
-    <div id="modal-card" class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-2xl">
+    <div id="modal-card" class="modal-enter w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--card)]/95 backdrop-blur-md border border-[var(--border)] shadow-2xl">
       <div class="sticky top-0 z-10 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-2">
         <h2 id="modal-title" class="text-sm font-semibold truncate">Modal</h2>
         <button onclick="app.closeModal()" class="w-7 h-7 rounded-md hover:bg-[var(--secondary)] flex items-center justify-center text-sm" aria-label="Close">✕</button>
@@ -121,6 +232,13 @@
 <script>
 (() => {
   'use strict';
+
+  // Official Lucide Icons (MIT License — github.com/lucide-icons/lucide), bundled 100% offline
+  const LUCIDE = {"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\" /> <line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\" /> <path d=\"M16 10h.01\" /> <path d=\"M12 10h.01\" /> <path d=\"M8 10h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M8 18h.01\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "check-circle-2": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />", "shopping-bag": "<path d=\"M16 10a4 4 0 0 1-8 0\" /> <path d=\"M3.103 6.034h17.794\" /> <path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "folder-kanban": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2\" /> <path d=\"M8 10v4\" /> <path d=\"M12 10v2\" /> <path d=\"M16 10v6\" />", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "calendar-clock": "<path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" />", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M8 13h2\" /> <path d=\"M14 13h2\" /> <path d=\"M8 17h2\" /> <path d=\"M14 17h2\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "download": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "upload": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "upload-cloud": "<path d=\"M12 13v8\" /> <path d=\"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\" /> <path d=\"m9 16 3-3 3 3\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "alert-triangle": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "indian-rupee": "<path d=\"m14 20-8-8h4c5.333 0 5.333-8 0-8\" /> <path d=\"M6 4h12\" /> <path d=\"M6 8h12\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "trending-down": "<path d=\"M16 17h6v-6\" /> <path d=\"m22 17-8.5-8.5-5 5L2 7\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "building-2": "<path d=\"M10 12h4\" /> <path d=\"M10 8h4\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /> <path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "qr-code": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> <path d=\"M21 21v.01\" /> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> <path d=\"M3 12h.01\" /> <path d=\"M12 3h.01\" /> <path d=\"M12 16v.01\" /> <path d=\"M16 12h1\" /> <path d=\"M21 12v.01\" /> <path d=\"M12 21v-1\" />", "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "file-check-2": "<path d=\"M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"m14 20 2 2 4-4\" />", "file-warning": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />", "arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "arrow-up-right": "<path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "check-check": "<path d=\"M18 6 7 17l-5-5\" /> <path d=\"m22 10-7.5 7.5L13 16\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "sliders-horizontal": "<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />", "badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "hard-drive-download": "<path d=\"M10 18h.01\" /> <path d=\"M12 2v8\" /> <path d=\"m15 7-3 3-3-3\" /> <path d=\"M6 18h.01\" /> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />"};
+  function ic(name, cls = 'w-4 h-4', strokeWidth = 1.85) {
+    const body = LUCIDE[name] || LUCIDE['sparkles'] || '';
+    return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
 
   // ---------------- CONSTANTS ----------------
   const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
@@ -709,7 +827,7 @@
   function toast(msg, type='info') {
     const el = document.createElement('div');
     const bg = type==='success' ? 'bg-[var(--success)] text-white' : type==='error' ? 'bg-[var(--error)] text-white' : type==='warning' ? 'bg-[var(--warning)] text-black' : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]';
-    el.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center justify-between gap-2 fade-in ${bg}`;
+    el.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center justify-between gap-2 toast-in ${bg}`;
     el.innerHTML = `<span>${esc(msg)}</span><button class="opacity-80 hover:opacity-100" onclick="this.parentElement.remove()">✕</button>`;
     document.getElementById('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 3600);
@@ -769,7 +887,7 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.3';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.4';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
@@ -805,7 +923,39 @@
       // Keyboard shortcut: Esc closes modal
       document.addEventListener('keydown', e => { if (e.key === 'Escape') this.closeModal(); });
       // Check due-today notifications once
+      this.applyTheme(localStorage.getItem('gstflow_theme') || '');
       this.checkLocalAlertsToast();
+    },
+    applyTheme(mode) {
+      const html = document.documentElement;
+      if (mode === 'dark' || mode === 'light') html.setAttribute('data-theme', mode);
+      else html.removeAttribute('data-theme');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.innerHTML = mode === 'light' ? ic('moon', 'w-4 h-4') : ic('sun', 'w-4 h-4');
+    },
+    toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('gstflow_theme', next); } catch {}
+      this.applyTheme(next);
+      window.dispatchEvent(new Event('themechange'));
+      toast(`Switched to ${next === 'dark' ? 'Obsidian Dark' : 'Ivory Light'} theme`, 'info');
+    },
+    animateCounters() {
+      const els = document.querySelectorAll('[data-countup]');
+      if (!els.length || typeof requestAnimationFrame === 'undefined') return;
+      const start = performance.now();
+      const dur = 560;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        els.forEach(el => {
+          const target = Number(el.getAttribute('data-countup') || 0);
+          el.textContent = fmtINR0(target * ease);
+        });
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     },
 
     save(pushDesktop = true) {
@@ -860,29 +1010,31 @@
     navGroups() {
       const pendingIms = this.periodPurchases().filter(p => p.imsStatus === 'Pending').length;
       const dueRem = this.state.reminders.filter(r => !r.done && daysBetween(TODAY, r.dueDate) <= 3).length;
+      const ovCount = this.getUnfiledStats().overdue;
       return [
-        { title:'Overview', items:[
-          { id:'dashboard', label:'Dashboard', icon:'M3 12l9-9 9 9M5 10v10h14V10' }
+        { title:'Executive Overview', items:[
+          { id:'dashboard', label:'Dashboard', ic:'layout-dashboard' }
         ]},
-        { title:'Tax Tools & Billing', items:[
-          { id:'invoices', label:'Invoices', icon:'M9 12h6M9 16h6M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z' },
-          { id:'calculator', label:'GST Calc & History', icon:'M4 3h16v18H4zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2' },
-          { id:'tools', label:'GSTIN / Late Fee / HSN', icon:'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' }
+        { title:'Billing & Tax Suite', items:[
+          { id:'invoices', label:'Invoices', ic:'file-text' },
+          { id:'calculator', label:'GST Calc & History', ic:'calculator' },
+          { id:'tools', label:'GSTIN / Late Fee / HSN', ic:'shield-check' }
         ]},
-        { title:'Returns & Recon', items:[
-          { id:'filing', label:'Filing Status', badge:this.getUnfiledStats().overdue||'', icon:'M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-          { id:'returns', label:'GST Return Assistant', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4' },
-          { id:'purchases', label:'IMS & Purchases', badge:pendingIms||'', icon:'M3 3h18v18H3zM3 9h18M9 21V9' }
+        { title:'Returns & Compliance', items:[
+          { id:'filing', label:'Filing Status', badge:ovCount||'', badgeType:ovCount?'err':'', ic:'check-circle-2' },
+          { id:'returns', label:'GST Return Assistant', ic:'clipboard-check' },
+          { id:'purchases', label:'IMS & Purchases', badge:pendingIms||'', ic:'shopping-bag' }
         ]},
-        { title:'Practice & Clients', items:[
-          { id:'clients', label:'Client Management', badge:this.state.clients.length, icon:'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m9-4a4 4 0 11-8 0 4 4 0 018 0z' },
-          { id:'whatsapp', label:'WhatsApp QR Connect', icon:'M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z' },
-          { id:'documents', label:'GST Document Center', badge:this.state.docsMeta.length, icon:'M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z' }
+        { title:'Practice & Messaging', items:[
+          { id:'clients', label:'Client Management', badge:this.state.clients.length, ic:'users' },
+          { id:'whatsapp', label:'WhatsApp QR Connect', ic:'message-circle' },
+          { id:'documents', label:'GST Document Center', badge:this.state.docsMeta.length, ic:'folder-kanban' }
         ]},
-        { title:'Compliance & System', items:[
-          { id:'reminders', label:'Due Dates & Reminders', badge:dueRem||'', icon:'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-          { id:'excel', label:'Excel Import / Export', icon:'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12' },
-          { id:'settings', label:'Settings & Win EXE', icon:'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4' }
+        { title:'Automation & System', items:[
+          { id:'automation', label:'Automation Hub', badge:'AUTO', badgeType:'gold', ic:'zap' },
+          { id:'reminders', label:'Due Dates & Reminders', badge:dueRem||'', ic:'calendar-clock' },
+          { id:'excel', label:'Excel Import / Export', ic:'file-spreadsheet' },
+          { id:'settings', label:'Settings & Win EXE', ic:'settings' }
         ]}
       ];
     },
@@ -891,16 +1043,20 @@
       const groups = this.navGroups();
       document.getElementById('desktop-nav').innerHTML = groups.map(g => `
         <div>
-          <div class="px-2 mb-1.5 text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] font-medium">${g.title}</div>
+          <div class="px-2.5 mb-1.5 text-[10.5px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-semibold">${g.title}</div>
           <div class="space-y-0.5">
             ${g.items.map(it => {
               const active = this.tab === it.id;
-              return `<button onclick="app.navigate('${it.id}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg transition-colors text-left ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--foreground)] hover:bg-[var(--secondary)]'}">
+              const bCls = active ? 'bg-white/20 text-white'
+                : it.badgeType==='err' ? 'bg-[var(--error)]/15 text-[var(--error)]'
+                : it.badgeType==='gold' ? 'bg-[var(--warning)]/20 text-[var(--warning)]'
+                : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+              return `<button onclick="app.navigate('${it.id}')" class="nav-item ${active?'is-active font-semibold':'text-[var(--foreground)] hover:bg-[var(--secondary)]/80'} w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left">
                 <span class="flex items-center gap-2.5 min-w-0">
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${it.icon}"/></svg>
+                  ${ic(it.ic, 'w-[17px] h-[17px]')}
                   <span class="truncate">${it.label}</span>
                 </span>
-                ${it.badge !== undefined && it.badge !== '' ? `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${active ? 'bg-white/20 text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${it.badge}</span>` : ''}
+                ${it.badge !== undefined && it.badge !== '' ? `<span class="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold ${bCls}">${it.badge}</span>` : ''}
               </button>`;
             }).join('')}
           </div>
@@ -909,7 +1065,7 @@
 
       document.getElementById('mobile-nav').innerHTML = groups.flatMap(g => g.items).map(it => {
         const active = this.tab === it.id;
-        return `<button onclick="app.navigate('${it.id}')" class="px-3 py-1.5 rounded-full border shrink-0 transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">${it.label}</button>`;
+        return `<button onclick="app.navigate('${it.id}')" class="lux-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border shrink-0 ${active ? 'lux-btn-primary text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">${ic(it.ic, 'w-3.5 h-3.5')}<span>${it.label}</span></button>`;
       }).join('');
       document.getElementById('sidebar-biz-name').textContent = this.state.profile.bizName;
     },
@@ -978,6 +1134,9 @@
       const [t, s] = titles[this.tab] || ['GSTFlow Pro', ''];
       document.getElementById('page-title').textContent = t;
       document.getElementById('page-subtitle').textContent = s;
+      const icMap = { dashboard:'layout-dashboard', invoices:'file-text', calculator:'calculator', tools:'shield-check', filing:'check-circle-2', returns:'clipboard-check', purchases:'shopping-bag', clients:'users', whatsapp:'message-circle', documents:'folder-kanban', automation:'zap', reminders:'calendar-clock', excel:'file-spreadsheet', settings:'settings' };
+      const pill = document.getElementById('page-icon-pill');
+      if (pill) pill.innerHTML = ic(icMap[this.tab] || 'sparkles', 'w-[18px] h-[18px]');
 
       const mv = document.getElementById('main-view');
       mv.innerHTML = '';
@@ -1000,74 +1159,106 @@
         case 'excel': this.renderExcel(mv); break;
         case 'settings': this.renderSettings(mv); break;
       }
+      // Subtle staggered entrance & animated counters on every page switch
+      const rootWrap = mv.firstElementChild;
+      if (rootWrap) rootWrap.classList.add('stagger');
+      if (this.tab === 'dashboard') this.animateCounters();
     },
 
-    // ================= 1. DASHBOARD =================
+    // ================= 1. DASHBOARD (EXECUTIVE LUXURY) =================
     renderDashboard(el) {
       const { out, itc, setoff, invs } = this.computeSummary();
       const months = ['2026-10','2026-11','2026-12'].map(m => ({ m, lbl:monthLabel(m), ...this.computeSummary(m) }));
       const maxBar = Math.max(1000, ...months.map(x => Math.max(x.out.totalTax, x.itc.total)));
       const optedInCount = this.state.clients.filter(c => c.waOptIn).length;
       const upcoming = this.state.reminders.filter(r => !r.done).sort((a,b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 4);
+      const fs = this.getUnfiledStats();
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
 
       el.innerHTML = `
         <div class="space-y-5">
-          <!-- KPI Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <!-- Executive Hero Banner -->
+          <div class="lux-hero rounded-2xl border border-[var(--border)] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+              <div class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-semibold" style="color:var(--chart-4, var(--warning))">
+                ${ic('sparkles', 'w-3.5 h-3.5')}
+                <span>GST 2.0 Executive Suite • Made by Ankit Patel</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${greet}, ${esc(this.state.profile.bizName)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Period: <strong class="text-[var(--foreground)]">${monthLabel(this.state.period)}</strong> • GSTIN: <span class="font-mono">${esc(this.state.profile.gstin)}</span> • FY 2026-27</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button onclick="app.navigate('automation')" class="lux-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)]/80 hover:bg-[var(--secondary)] font-medium">${ic('zap', 'w-4 h-4 text-[var(--warning)]')}<span>Automation Hub</span></button>
+              <button onclick="app.navigate('invoices');app.openInvoiceEditor();" class="lux-btn lux-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[var(--primary-foreground)] font-semibold">${ic('plus', 'w-4 h-4')}<span>New Tax Invoice</span></button>
+            </div>
+          </div>
+
+          ${(fs.overdue || fs.dueSoon) ? `
+            <div class="lux-card rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3 text-xs ${fs.overdue?'bg-[var(--error)]/10 border-[var(--error)]/30':'bg-[var(--warning)]/15 border-[var(--warning)]/30'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${fs.overdue?'bg-[var(--error)]/20 text-[var(--error)]':'bg-[var(--warning)]/20 text-[var(--warning)]'}">${ic(fs.overdue?'alert-triangle':'clock', 'w-5 h-5')}</div>
+                <div>
+                  <div class="font-bold text-sm ${fs.overdue?'text-[var(--error)]':'text-[var(--warning)]'}">${fs.overdue?`${fs.overdue} Overdue Unfiled Return(s) Detected`:`${fs.dueSoon} Return(s) Due Soon`}</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">GSTR-1 overdue: <strong>${fs.g1Overdue}</strong> • GSTR-3B overdue: <strong>${fs.g3Overdue}</strong> (${this.filingFY})</div>
+                </div>
+              </div>
+              <button onclick="app.navigate('filing')" class="lux-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-semibold"><span>Open Filing Matrix</span>${ic('arrow-right', 'w-3.5 h-3.5')}</button>
+            </div>
+          ` : ''}
+
+          <!-- KPI Row with Count-Up Animations & Detailed Lucide Icon Badges -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             ${[
-              { lbl:'Outward Sales (Taxable)', val:fmtINR0(out.taxable), sub:`${out.count} invoice(s) • Gross ${fmtINR0(out.grand)}`, col:'var(--chart-1)' },
-              { lbl:'Output GST Liability', val:fmtINR0(out.totalTax), sub:`IGST ${fmtINR0(out.igst)} • C/S ${fmtINR0(out.cgst+out.sgst)}`, col:'var(--chart-2)' },
-              { lbl:'Eligible ITC (IMS Accepted)', val:fmtINR0(itc.total), sub:`Pending ${fmtINR0(itc.pending)} • Blocked ${fmtINR0(itc.blocked)}`, col:'var(--success)' },
-              { lbl:'Net Cash Payable (Set-off)', val:fmtINR0(setoff.cash.total), sub:`Closing ITC ${fmtINR0(setoff.closingItc.total)}`, col:'var(--warning)' }
+              { lbl:'Outward Sales (Taxable)', raw:out.taxable, sub:`${out.count} invoice(s) • Gross ${fmtINR0(out.grand)}`, ic:'indian-rupee', col:'var(--chart-1)' },
+              { lbl:'Output GST Liability', raw:out.totalTax, sub:`IGST ${fmtINR0(out.igst)} • C/S ${fmtINR0(out.cgst+out.sgst)}`, ic:'trending-up', col:'var(--chart-2)' },
+              { lbl:'Eligible ITC (IMS Accepted)', raw:itc.total, sub:`Pending ${fmtINR0(itc.pending)} • Blocked ${fmtINR0(itc.blocked)}`, ic:'shield-check', col:'var(--success)' },
+              { lbl:'Net Cash Payable (Set-off)', raw:setoff.cash.total, sub:`Closing ITC ${fmtINR0(setoff.closingItc.total)}`, ic:'wallet', col:'var(--chart-4, var(--warning))' }
             ].map(k => `
-              <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-2">
-                <div class="text-xs text-[var(--muted-foreground)] font-medium">${k.lbl}</div>
-                <div class="text-xl font-bold tabular-nums tracking-tight">${k.val}</div>
+              <div class="lux-card lux-lift rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4.5 p-5 flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs text-[var(--muted-foreground)] font-medium">${k.lbl}</div>
+                  <div class="lux-icon-badge w-9 h-9 shrink-0" style="color:${k.col};background:color-mix(in srgb, ${k.col} 13%, transparent);border-color:color-mix(in srgb, ${k.col} 22%, transparent)">${ic(k.ic, 'w-[18px] h-[18px]')}</div>
+                </div>
+                <div class="text-2xl font-bold tabular-nums tracking-tight" data-countup="${Math.round(k.raw)}">${fmtINR0(k.raw)}</div>
                 <div class="text-xs text-[var(--muted-foreground)] truncate">${k.sub}</div>
               </div>
             `).join('')}
           </div>
 
-          ${(() => {
-            const fs = this.getUnfiledStats();
-            if (!fs.overdue && !fs.dueSoon) return '';
-            return `<div class="rounded-xl p-3.5 border flex flex-wrap items-center justify-between gap-3 text-xs ${fs.overdue?'bg-[var(--error)]/10 border-[var(--error)]/30':'bg-[var(--warning)]/15 border-[var(--warning)]/30'}">
-              <div>
-                <div class="font-bold text-sm ${fs.overdue?'text-[var(--error)]':'text-[var(--warning)]'}">${fs.overdue?`⚠ ${fs.overdue} Overdue Unfiled Return(s) Detected!`:`• ${fs.dueSoon} Return(s) Due Soon`}</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5">Unfiled GSTR-1: <strong>${fs.g1Overdue}</strong> overdue • Unfiled GSTR-3B: <strong>${fs.g3Overdue}</strong> overdue (${this.filingFY})</div>
-              </div>
-              <button onclick="app.navigate('filing')" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">Open Month-wise Matrix →</button>
-            </div>`;
-          })()}
           <!-- Quick Launch Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
             ${[
-              ['+ Tax Invoice', "app.navigate('invoices');app.openInvoiceEditor();"],
-              ['Bulk GSTIN Check', "app.toolSubTab='bulk';app.navigate('tools');"],
-              ['Return Reconcile', "app.reconSubTab='reco';app.navigate('returns');"],
-              ['WhatsApp Share', "app.navigate('whatsapp');"],
-              ['Upload GST Doc', "app.navigate('documents');"],
-              ['Export Excel', "app.exportFullExcel();"]
-            ].map(([lbl, fn]) => `
-              <button onclick="${fn}" class="px-3 py-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium transition-colors text-center truncate">${lbl}</button>
+              ['New Invoice', 'file-text', "app.navigate('invoices');app.openInvoiceEditor();"],
+              ['Bulk GSTIN', 'shield-check', "app.toolSubTab='bulk';app.navigate('tools');"],
+              ['Filing Status', 'check-circle-2', "app.navigate('filing');"],
+              ['WhatsApp Prep', 'message-circle', "app.navigate('whatsapp');"],
+              ['Upload Doc', 'upload-cloud', "app.navigate('documents');"],
+              ['Export Excel', 'file-spreadsheet', "app.exportFullExcel();"]
+            ].map(([lbl, iconName, fn]) => `
+              <button onclick="${fn}" class="lux-card lux-lift flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-[var(--card)] border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]/60 truncate">${ic(iconName, 'w-4 h-4 text-[var(--primary)]')}<span>${lbl}</span></button>
             `).join('')}
           </div>
 
-          <!-- Chart + Practice Pulse -->
+          <!-- Animated Chart + Practice Hub -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="lg:col-span-2 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="lg:col-span-2 lux-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 class="text-sm font-semibold">Output GST vs Eligible ITC (Q3 FY 2026-27)</h2>
-                  <p class="text-xs text-[var(--muted-foreground)]">Net cash payable automatically optimized u/s 49B</p>
+                  <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">${ic('trending-up', 'w-4 h-4 text-[var(--primary)]')}<span>Output GST vs Eligible ITC (Q3 FY 2026-27)</span></h2>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Net cash payable automatically optimized u/s 49B</p>
                 </div>
-                <div class="flex items-center gap-3 text-xs">
+                <div class="flex items-center gap-3 text-xs font-medium">
                   <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>Output GST</span>
                   <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--success)"></span>ITC Accepted</span>
                 </div>
               </div>
               <div class="w-full overflow-x-auto">
                 <svg viewBox="0 0 560 205" class="w-full min-w-[340px] h-auto" role="img" aria-label="GST Liability vs ITC Chart">
+                  <defs>
+                    <linearGradient id="gOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--chart-1)" stop-opacity="1"/><stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.55"/></linearGradient>
+                    <linearGradient id="gItc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--success)" stop-opacity="1"/><stop offset="100%" stop-color="var(--success)" stop-opacity="0.55"/></linearGradient>
+                  </defs>
                   ${[0,0.25,0.5,0.75,1].map(f => {
                     const y = 165 - f*135;
                     return `<line x1="56" y1="${y}" x2="540" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>
@@ -1077,9 +1268,9 @@
                     const cx = 140 + idx*160;
                     const h1 = (m.out.totalTax / maxBar) * 135;
                     const h2 = (m.itc.total / maxBar) * 135;
-                    return `<rect x="${cx-34}" y="${165-h1}" width="30" height="${Math.max(2,h1)}" rx="4" fill="var(--chart-1)"><title>${m.lbl} Output: ${fmtINR(m.out.totalTax)}</title></rect>
-                            <rect x="${cx+4}" y="${165-h2}" width="30" height="${Math.max(2,h2)}" rx="4" fill="var(--success)"><title>${m.lbl} ITC: ${fmtINR(m.itc.total)}</title></rect>
-                            <text x="${cx}" y="185" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="500">${m.lbl}</text>
+                    return `<rect class="bar-grow" style="animation-delay:${idx*100}ms" x="${cx-34}" y="${165-h1}" width="30" height="${Math.max(3,h1)}" rx="6" fill="url(#gOut)"><title>${m.lbl} Output: ${fmtINR(m.out.totalTax)}</title></rect>
+                            <rect class="bar-grow" style="animation-delay:${idx*100+60}ms" x="${cx+4}" y="${165-h2}" width="30" height="${Math.max(3,h2)}" rx="6" fill="url(#gItc)"><title>${m.lbl} ITC: ${fmtINR(m.itc.total)}</title></rect>
+                            <text x="${cx}" y="185" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${m.lbl}</text>
                             <text x="${cx}" y="200" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Cash ${fmtINR0(m.setoff.cash.total)}</text>`;
                   }).join('')}
                 </svg>
@@ -1087,78 +1278,80 @@
             </div>
 
             <!-- Practice Stats -->
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-4">
+            <div class="lux-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 flex flex-col justify-between gap-4">
               <div>
-                <h2 class="text-sm font-semibold mb-3">Practice Hub Status</h2>
-                <div class="space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
-                    <span class="text-[var(--muted-foreground)]">Total Clients (Party Master)</span>
-                    <button onclick="app.navigate('clients')" class="font-semibold text-[var(--link)] hover:underline">${this.state.clients.length} parties</button>
+                <h2 class="text-sm font-bold tracking-tight mb-3 flex items-center gap-2">${ic('layers', 'w-4 h-4 text-[var(--primary)]')}<span>Practice Hub Status</span></h2>
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center justify-between py-2 border-b border-[var(--border)]/70">
+                    <span class="flex items-center gap-2 text-[var(--muted-foreground)]">${ic('users', 'w-3.5 h-3.5')}Total Clients</span>
+                    <button onclick="app.navigate('clients')" class="font-bold text-[var(--link)] hover:underline">${this.state.clients.length} parties</button>
                   </div>
-                  <div class="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
-                    <span class="text-[var(--muted-foreground)]">WhatsApp Opted-in</span>
-                    <span class="font-semibold text-[var(--success)]">${optedInCount} / ${this.state.clients.length}</span>
+                  <div class="flex items-center justify-between py-2 border-b border-[var(--border)]/70">
+                    <span class="flex items-center gap-2 text-[var(--muted-foreground)]">${ic('message-circle', 'w-3.5 h-3.5 text-[var(--success)]')}WhatsApp Opted-in</span>
+                    <span class="font-bold text-[var(--success)]">${optedInCount} / ${this.state.clients.length}</span>
                   </div>
-                  <div class="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
-                    <span class="text-[var(--muted-foreground)]">Document Vault Files</span>
-                    <button onclick="app.navigate('documents')" class="font-semibold text-[var(--link)] hover:underline">${this.state.docsMeta.length} docs</button>
+                  <div class="flex items-center justify-between py-2 border-b border-[var(--border)]/70">
+                    <span class="flex items-center gap-2 text-[var(--muted-foreground)]">${ic('folder-kanban', 'w-3.5 h-3.5')}Document Vault</span>
+                    <button onclick="app.navigate('documents')" class="font-bold text-[var(--link)] hover:underline">${this.state.docsMeta.length} files</button>
                   </div>
-                  <div class="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
-                    <span class="text-[var(--muted-foreground)]">Saved Calculations</span>
-                    <span class="font-semibold">${this.state.calcHistory.length}</span>
+                  <div class="flex items-center justify-between py-2 border-b border-[var(--border)]/70">
+                    <span class="flex items-center gap-2 text-[var(--muted-foreground)]">${ic('history', 'w-3.5 h-3.5')}Saved Calculations</span>
+                    <span class="font-bold">${this.state.calcHistory.length}</span>
                   </div>
-                  <div class="flex items-center justify-between py-1.5">
-                    <span class="text-[var(--muted-foreground)]">GST 2.0 Filing Sequence</span>
-                    <span class="font-medium">1 → 1A → IMS → 3B</span>
+                  <div class="flex items-center justify-between py-2">
+                    <span class="flex items-center gap-2 text-[var(--muted-foreground)]">${ic('check-circle-2', 'w-3.5 h-3.5')}Filed Returns (FY)</span>
+                    <span class="font-bold text-[var(--success)]">${fs.g1Filed + fs.g3Filed}</span>
                   </div>
                 </div>
               </div>
-              <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs">
-                <div class="font-semibold mb-1">2026 Compliance Rule</div>
-                <p class="text-[var(--muted-foreground)] leading-relaxed">GSTR-3B outward liability is auto-locked from GSTR-1. Use <strong>GSTR-1A</strong> for amendments before filing 3B; ITC depends on <strong>IMS</strong> accepted records.</p>
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs">
+                <div class="font-bold mb-1.5 flex items-center gap-1.5">${ic('badge-check', 'w-4 h-4 text-[var(--primary)]')}<span>2026 Filing Sequence</span></div>
+                <div class="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
+                  ${['GSTR-1','GSTR-1A','IMS','GSTR-2B','GSTR-3B'].map((step, i) => `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">${step}</span>${i<4?'<span class="text-[var(--muted-foreground)]">›</span>':''}`).join('')}
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Upcoming Reminders + Recent Invoices -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4">
+            <div class="lux-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5">
               <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-semibold">Upcoming GST Reminders</h2>
-                <button onclick="app.navigate('reminders')" class="text-xs text-[var(--link)] hover:underline">Manage →</button>
+                <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">${ic('calendar-clock', 'w-4 h-4 text-[var(--warning)]')}<span>Upcoming GST Reminders</span></h2>
+                <button onclick="app.navigate('reminders')" class="text-xs font-medium text-[var(--link)] hover:underline inline-flex items-center gap-1">Manage ${ic('chevron-right', 'w-3.5 h-3.5')}</button>
               </div>
               <div class="space-y-2 text-xs">
                 ${upcoming.length ? upcoming.map(r => {
                   const d = daysBetween(TODAY, r.dueDate);
                   const badge = d < 0 ? 'bg-[var(--error)]/15 text-[var(--error)]' : d <= 3 ? 'bg-[var(--warning)]/20 text-[var(--warning)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]';
-                  return `<div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2">
+                  return `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]/35 transition-colors flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="font-medium truncate">${esc(r.title)}</div>
-                      <div class="text-[var(--muted-foreground)]">${esc(r.form)} • ${r.dueDate} • ${esc(this.clientName(r.clientId))}</div>
+                      <div class="font-semibold truncate">${esc(r.title)}</div>
+                      <div class="text-[var(--muted-foreground)] mt-0.5">${esc(r.form)} • ${r.dueDate} • ${esc(this.clientName(r.clientId))}</div>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full font-semibold shrink-0 ${badge}">${d<0 ? Math.abs(d)+'d late' : d===0 ? 'Today' : d+'d left'}</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold shrink-0 ${badge}">${d<0 ? Math.abs(d)+'d late' : d===0 ? 'Today' : d+'d left'}</span>
                   </div>`;
                 }).join('') : `<div class="text-[var(--muted-foreground)] py-4 text-center">No active reminders</div>`}
               </div>
             </div>
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4">
+            <div class="lux-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5">
               <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-semibold">Recent Sales Invoices</h2>
-                <button onclick="app.navigate('invoices')" class="text-xs text-[var(--link)] hover:underline">All invoices →</button>
+                <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">${ic('file-text', 'w-4 h-4 text-[var(--primary)]')}<span>Recent Sales Invoices</span></h2>
+                <button onclick="app.navigate('invoices')" class="text-xs font-medium text-[var(--link)] hover:underline inline-flex items-center gap-1">View all ${ic('chevron-right', 'w-3.5 h-3.5')}</button>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs">
                   <thead><tr class="text-left text-[var(--muted-foreground)] border-b border-[var(--border)]">
-                    <th class="pb-2 pr-2">No.</th><th class="pb-2 pr-2">Party</th><th class="pb-2 pr-2 text-right">Amount</th><th class="pb-2 text-right">Status</th>
+                    <th class="pb-2.5 pr-2">Invoice #</th><th class="pb-2.5 pr-2">Party</th><th class="pb-2.5 pr-2 text-right">Amount</th><th class="pb-2.5 text-right">Status</th>
                   </tr></thead>
                   <tbody>
                     ${invs.slice(0,5).map(inv => {
                       const t = calcInvoiceTotals(inv, this.state.profile.state);
-                      return `<tr class="border-b border-[var(--border)]/60">
-                        <td class="py-2 pr-2 font-mono whitespace-nowrap">${esc(inv.invNo)}</td>
-                        <td class="py-2 pr-2 truncate max-w-[140px]">${esc(inv.partyName)}</td>
-                        <td class="py-2 pr-2 text-right tabular-nums whitespace-nowrap">${fmtINR0(t.grand)}</td>
-                        <td class="py-2 text-right"><span class="px-2 py-0.5 rounded-full ${inv.status==='Paid'?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--warning)]/20 text-[var(--warning)]'}">${esc(inv.status)}</span></td>
+                      return `<tr class="border-b border-[var(--border)]/60 hover:bg-[var(--background)]/70">
+                        <td class="py-2.5 pr-2 font-mono font-medium whitespace-nowrap">${esc(inv.invNo)}</td>
+                        <td class="py-2.5 pr-2 truncate max-w-[140px]">${esc(inv.partyName)}</td>
+                        <td class="py-2.5 pr-2 text-right tabular-nums font-semibold whitespace-nowrap">${fmtINR0(t.grand)}</td>
+                        <td class="py-2.5 text-right"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold ${inv.status==='Paid'?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--warning)]/20 text-[var(--warning)]'}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>${esc(inv.status)}</span></td>
                       </tr>`;
                     }).join('') || `<tr><td colspan="4" class="py-4 text-center text-[var(--muted-foreground)]">No invoices in this period</td></tr>`}
                   </tbody>
@@ -2660,7 +2853,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
             ${DOC_CATEGORIES.map(cat => `
               <button onclick="app.docCategory=app.docCategory==='${cat.id}'?'ALL':'${cat.id}';app.renderDocuments(document.getElementById('main-view'))" class="p-3 rounded-xl border text-left transition-colors ${this.docCategory===cat.id?'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent':'bg-[var(--card)] border-[var(--border)] hover:bg-[var(--secondary)]'}">
-                <div class="font-semibold truncate">${cat.short}</div>
+                <div class="flex items-center justify-between gap-2"><span class="font-semibold truncate">${cat.short}</span>${ic({gstr1:'file-check-2',gstr2b:'layers',gstr3b:'clipboard-check',challan:'wallet',eway:'truck',invoice:'folder-open'}[cat.id]||'folder-open','w-4 h-4 opacity-80')}</div>
                 <div class="text-lg font-bold mt-0.5 tabular-nums">${catCounts[cat.id]}</div>
                 <div class="text-[11px] truncate opacity-80">${cat.desc.split(',')[0]}</div>
               </button>
@@ -2791,7 +2984,7 @@
       this.save(); this.render(); toast('Document removed', 'info');
     },
 
-    // ================= 5B. MONTH-WISE FILING STATUS TRACKER (v3.3) =================
+    // ================= 5B. MONTH-WISE FILING STATUS TRACKER (v3.4) =================
     fyMonthsList(fy = this.filingFY) {
       const startY = Number((fy || '2026-27').split('-')[0]) || 2026;
       const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -3569,7 +3762,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.3.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.4.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3603,6 +3796,15 @@
               <button onclick="app.downloadWinKitFile('build-windows.bat')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">build-windows.bat</button>
               <button onclick="app.downloadWinKitFile('BUILD_WINDOWS_EXE.md')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Guide (.md)</button>
             </div>
+            <div class="mt-3 p-3.5 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3" style="background:linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--background)), color-mix(in srgb, var(--chart-4, var(--warning)) 10%, var(--background)))">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
+                <div>
+                  <div class="font-bold text-sm">GSTFlow Pro v3.4.0 — Executive Edition</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -3630,12 +3832,12 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'3.3.0',
+        name:'gstflow-pro', version:'3.4.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },
         build:{ appId:'in.gstflow.pro', productName:'GSTFlow Pro', directories:{ output:'dist' }, files:['main.js','preload.js','app/**/*'], win:{ target:[{ target:'nsis', arch:['x64'] },{ target:'portable', arch:['x64'] }], artifactName:'${productName}-${version}-${arch}.${ext}' }, nsis:{ oneClick:false, perMachine:false, allowToChangeInstallationDirectory:true, createDesktopShortcut:true, createStartMenuShortcut:true, shortcutName:'GSTFlow Pro' }, portable:{ artifactName:'${productName}-Portable-${version}.exe' } },
-        devDependencies:{ electron:'^33.3.0', 'electron-builder':'^25.1.8' }
+        devDependencies:{ electron:'^33.4.0', 'electron-builder':'^25.1.8' }
       }, null, 2);
       const mainJs = `'use strict';
 const { app, BrowserWindow, ipcMain, Notification, shell, Menu } = require('electron');
