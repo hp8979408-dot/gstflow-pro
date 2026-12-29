@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GSTFlow Pro v3.1 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v3.2 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -41,7 +41,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.1 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.2 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -51,7 +51,7 @@
           <span id="runtime-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Web Suite</span>
         </div>
         <div class="text-[var(--muted-foreground)] truncate" id="sidebar-biz-name">Sharma Tax &amp; Trade</div>
-        <div class="pt-1 border-t border-[var(--border)]/60 flex items-center justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Version 3.1.0</span><span class="font-semibold text-[var(--primary)]">Made by Ankit Patel</span></div>
+        <div class="pt-1 border-t border-[var(--border)]/60 flex items-center justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Version 3.2.0</span><span class="font-semibold text-[var(--primary)]">Made by Ankit Patel</span></div>
       </div>
     </aside>
 
@@ -95,7 +95,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v3.1.0 — Automated India GST 2.0 Suite</span>
+        <span>GSTFlow Pro v3.2.0 — Automated India GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -746,7 +746,7 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.1';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.2';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
@@ -2746,7 +2746,7 @@
           gstr1Enabled: true, gstr1Day: 8, gstr1CustomDate: '', gstr1Time: '10:00',
           gstr2bEnabled: true, gstr2bDay: 14, gstr2bTime: '11:00', gstr2bAutoSend: true,
           gstr3bEnabled: true, gstr3bDay: c.scheme==='QRMP' ? 22 : 18, gstr3bTime: '11:30', gstr3bAutoSend: false,
-          challanAutoSend: true, lang: 'en'
+          challanEnabled: true, challanDay: 25, challanTime: '12:00', challanAutoSend: true, lang: 'en'
         };
       }
       return c.auto;
@@ -2786,7 +2786,9 @@
               <div class="text-[var(--muted-foreground)]">Official GST Portal login requires user CAPTCHA unless GSP API is connected. Downloads Watcher auto-organizes every downloaded PDF/JSON under <code>Clients\\&lt;ClientName&gt;\\</code>!</div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="app.openAssistedPortal()" class="px-3 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Open GST Portal (Assisted)</button>
+              <button onclick="app.launchFreeAutoMode()" class="px-3.5 py-1.5 rounded-md bg-[var(--success)] text-white font-semibold hover:opacity-90">Launch Free Auto Mode (No API)</button>
+              <button onclick="app.openFreeModeGuide()" class="px-3 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Free Setup Guide</button>
+              <button onclick="app.openAssistedPortal()" class="px-3 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Open GST Portal</button>
               <button onclick="app.runAutoChecksNow()" class="px-3 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Run Checks Now</button>
               <button onclick="app.testAutoPipeline()" class="px-3.5 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Test Full Pipeline (Dry Run)</button>
             </div>
@@ -2841,7 +2843,9 @@
                         <div class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">Day</span><input type="number" min="1" max="28" value="${a.gstr3bDay||18}" onchange="app.setClientAuto('${c.id}','gstr3bDay',+this.value)" class="w-12 h-7 px-1.5 rounded bg-[var(--background)] border border-[var(--border)]"/></div>
                       </td>
                       <td class="p-2.5 space-y-1.5 min-w-[120px]">
-                        <label class="flex items-center gap-1.5"><input type="checkbox" ${a.challanAutoSend?'checked':''} onchange="app.setClientAuto('${c.id}','challanAutoSend',this.checked)"/> Challan → WA</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" ${a.challanEnabled!==false?'checked':''} onchange="app.setClientAuto('${c.id}','challanEnabled',this.checked)"/> Schedule</label>
+                        <div class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">Day</span><input type="number" min="1" max="28" value="${a.challanDay||25}" onchange="app.setClientAuto('${c.id}','challanDay',+this.value)" class="w-12 h-7 px-1.5 rounded bg-[var(--background)] border border-[var(--border)]"/></div>
+                        <label class="flex items-center gap-1.5"><input type="checkbox" ${a.challanAutoSend?'checked':''} onchange="app.setClientAuto('${c.id}','challanAutoSend',this.checked)"/> Auto-Send WA</label>
                         <select onchange="app.setClientAuto('${c.id}','lang',this.value)" class="w-full h-7 px-1.5 rounded bg-[var(--background)] border border-[var(--border)]">
                           <option value="hi" ${a.lang==='hi'?'selected':''}>हिन्दी</option>
                           <option value="en" ${a.lang==='en'?'selected':''}>English</option>
@@ -2866,7 +2870,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <form onsubmit="app.saveAutomationConfig(event)" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
               <h2 class="text-sm font-semibold">Official APIs (Encrypted Locally on Windows via DPAPI)</h2>
-              <div class="text-[11px] text-[var(--muted-foreground)]">Leave blank to use <strong>Free Mode</strong> (Smart Downloads Watcher + WA Web QR Window). Zero hardcoded secrets.</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]"><strong>Optional (Not Required!):</strong> Leave blank to use <strong>Zero-API Free Auto Mode</strong> (works immediately at ₹0 with Smart Downloads Watcher + 1-click Copy + File + WA Web QR). Zero hardcoded secrets.</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label class="sm:col-span-2 space-y-1"><span class="text-[var(--muted-foreground)]">GSP Base URL (e.g. your licensed GSP endpoint)</span><input name="gspBaseUrl" id="cfg-gsp-url" placeholder="https://api.your-gsp.in" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono"/></label>
                 <label class="space-y-1"><span class="text-[var(--muted-foreground)]">GSP Client ID</span><input name="gspClientId" placeholder="Leave blank to keep" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
@@ -2924,13 +2928,50 @@
         return `<div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2">
           <div class="min-w-0"><strong class="truncate block">${esc(q.clientName)} • ${esc(q.kind.toUpperCase())}</strong><span class="text-[var(--muted-foreground)]">${esc(q.fileName||'Reminder text')} • ${esc(q.status)}</span></div>
           <div class="flex gap-1 shrink-0">
-            <a href="${link}" target="_blank" rel="noopener" onclick="window.gstDesktop.markQueueSent('${q.id}')" class="px-2 py-1 rounded bg-[var(--success)] text-white">Send WA</a>
+            <button onclick="app.sendQueueFreeWA('${q.id}')" class="px-2.5 py-1 rounded bg-[var(--success)] text-white font-medium hover:opacity-90">Copy + File + WA</button>
             ${q.filePath?`<button onclick="window.gstDesktop.revealDoc('${esc(q.filePath.replace(/\\/g,'\\\\'))}')" class="px-1.5 py-1 rounded border border-[var(--border)]">File</button>`:''}
           </div>
         </div>`;
       }).join('') || '<div class="text-[var(--muted-foreground)] py-2">Queue empty.</div>';
       const ll = document.getElementById('auto-log-list');
       if (ll) ll.innerHTML = st.logs.slice(0, 10).map(l => `<div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)]">${esc((l.timestamp||'').slice(5,16).replace('T',' '))} [${esc(l.status)}] ${esc(l.clientName||'')}: ${esc(l.message)}</div>`).join('') || '<div class="text-[var(--muted-foreground)]">No logs yet.</div>';
+    },
+    async launchFreeAutoMode() {
+      if (window.gstDesktop?.launchFreeMode) {
+        const r = await window.gstDesktop.launchFreeMode();
+        toast(`Free Auto Mode ON! Watching ${r.watchDir} + GST Portal & WA QR opened.`, 'success');
+        this.loadDesktopAutomation();
+      } else {
+        this.openFreeModeGuide();
+      }
+    },
+    async sendQueueFreeWA(id) {
+      if (window.gstDesktop?.sendViaFreeWA) {
+        const r = await window.gstDesktop.sendViaFreeWA(id);
+        toast(r.ok ? (r.fileRevealed ? 'Copied message, highlighted file & opened WA chat!' : 'Copied message & opened WA chat!') : r.message, r.ok?'success':'warning');
+        this.loadDesktopAutomation();
+      }
+    },
+    openFreeModeGuide() {
+      this.openModal('Zero-API Free Auto Mode Guide (₹0 Cost)', `
+        <div class="space-y-4 text-xs leading-relaxed">
+          <div class="p-3.5 rounded-lg bg-[var(--success)]/10 border border-[var(--success)]/30">
+            <div class="font-bold text-sm text-[var(--success)]">You do NOT need any paid API key to use GSTFlow Pro!</div>
+            <p class="mt-1">Every feature works right now in <strong>Zero-API Free Auto Mode</strong> using safe official windows (no CAPTCHA bypass, no WhatsApp ban risk):</p>
+          </div>
+          <ol class="list-decimal list-inside space-y-2">
+            <li><strong>Per-Client Schedules:</strong> Set each client's GSTR-1 reminder day/date, GSTR-2B day (14th), GSTR-3B day (18th/20th/22nd), and Challan day (25th) inside Automation Hub. Even when closed to the System Tray, Windows notifications fire automatically.</li>
+            <li><strong>Click "Launch Free Auto Mode":</strong> Opens the official GST Portal (<code>services.gst.gov.in</code>) + WhatsApp Web QR window together, and activates the <strong>Smart Downloads Watcher</strong>.</li>
+            <li><strong>Download normally from GST Portal:</strong> Solve login/CAPTCHA safely once. The moment any GSTR-1, GSTR-2B, GSTR-3B, Challan, or E-Way Bill finishes downloading, GSTFlow Pro <strong>auto-matches the GSTIN/Name</strong>, <strong>renames it with the Client Name</strong>, saves it to <code>Documents\\GSTFlowPro\\Clients\\&lt;Client&gt;\\&lt;Type&gt;\\</code>, and adds it to the WhatsApp Queue.</li>
+            <li><strong>1-Click "Copy + File + WA":</strong> Copies the English/Hindi message to clipboard, opens Windows Explorer highlighting that exact PDF, and opens the client's WhatsApp chat — just drag &amp; press Enter!</li>
+          </ol>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-semibold">Optional Later — Fully Silent API Mode (Requires Your Own Business KYC):</div>
+            <div class="text-[var(--muted-foreground)]">• <strong>Official GSP API:</strong> Subscribe with any GSTN-empaneled GSP (e.g., ClearTax, Masters India, IRIS, WhiteBooks) for OTP-consented silent GSTR-2B/3B/Challan fetching.</div>
+            <div class="text-[var(--muted-foreground)]">• <strong>Meta WhatsApp Cloud API:</strong> Free tier (1,000 service conversations/month) at <code>developers.facebook.com</code> using your own verified Meta Business account &amp; phone number.</div>
+          </div>
+        </div>
+      `);
     },
     async saveAutomationConfig(e) {
       e.preventDefault(); const fd = new FormData(e.target);
@@ -3258,7 +3299,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.1.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.2.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3319,7 +3360,7 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'3.1.0',
+        name:'gstflow-pro', version:'3.2.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },

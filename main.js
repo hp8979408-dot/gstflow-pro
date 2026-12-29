@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, Notification, shell, Menu, Tray, nativeImage, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Notification, shell, Menu, Tray, nativeImage, dialog, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -92,7 +92,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.1 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v3.2 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -165,7 +165,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.1 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v3.2 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -176,7 +176,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.1 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.2 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -295,6 +295,35 @@ ipcMain.handle('automation:markQueueSent', async (_e, id) => {
   store.writeJSON(store.files.queue(), q);
   refreshTrayMenu();
   return { ok: true };
+});
+ipcMain.handle('automation:sendViaFreeWA', async (_e, id) => {
+  const queue = store.getQueue();
+  const item = queue.find(x => x.id === id);
+  if (!item) return { ok: false, message: 'Queue item not found' };
+  clipboard.writeText(String(item.message || ''));
+  if (item.filePath && fs.existsSync(item.filePath)) {
+    shell.showItemInFolder(item.filePath);
+  }
+  const d = String(item.mobile || '').replace(/\D/g, '');
+  const phone = d.length === 10 ? `91${d}` : d;
+  const waUrl = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(item.message || '')}`
+    : 'https://web.whatsapp.com/';
+  openWhatsAppWindow(waUrl);
+  const next = queue.map(x => x.id === id ? { ...x, status: 'sent', sentAt: new Date().toISOString() } : x);
+  store.writeJSON(store.files.queue(), next);
+  store.appendLog({ type: 'free_wa_handoff', status: 'success', clientId: item.clientId, clientName: item.clientName, filePath: item.filePath || '', message: `Copied message, highlighted file & opened WA Web chat for ${item.clientName}` });
+  refreshTrayMenu();
+  return { ok: true, fileRevealed: !!(item.filePath && fs.existsSync(item.filePath)) };
+});
+ipcMain.handle('automation:launchFreeMode', async () => {
+  store.saveConfig({ watchDownloads: true, remindersEnabled: true });
+  watcher.scan();
+  openGSTPortalWindow();
+  openWhatsAppWindow('https://web.whatsapp.com/');
+  store.appendLog({ type: 'free_mode_launched', status: 'success', message: 'Launched Zero-API Free Auto Mode (GST Portal + Downloads Watcher + WhatsApp Web QR)' });
+  refreshTrayMenu();
+  return { ok: true, watchDir: watcher.getWatchDir() };
 });
 ipcMain.handle('automation:runChecksNow', async () => { watcher.scan(); await scheduler.tick(); return { ok: true }; });
 ipcMain.handle('automation:testPipeline', async (_e, client) => {

@@ -1,7 +1,7 @@
 {
   "name": "gstflow-pro",
-  "version": "3.1.0",
-  "description": "GSTFlow Pro v3.1 (Made by Ankit Patel) — Automated India GST 2.0 PC Suite (Per-Client GSTR-1 Reminders, GSTR-2B/3B/Challan Auto-Download & Client-Name Filing, Downloads Watcher, Official GSP & WhatsApp Cloud API, WA Web QR)",
+  "version": "3.2.0",
+  "description": "GSTFlow Pro v3.2 (Made by Ankit Patel) — Automated India GST 2.0 PC Suite (Zero-API Free Auto Mode, Per-Client GSTR-1/Challan Reminders, Smart Downloads Watcher, Official GSP & WhatsApp Cloud API, WA Web QR)",
   "main": "main.js",
   "author": "Ankit Patel",
   "license": "MIT",

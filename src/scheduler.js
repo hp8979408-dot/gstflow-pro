@@ -181,6 +181,23 @@ class AutomationScheduler {
           }
         }
       }
+
+      // D. Automatic Challan (PMT-06) Check / Download & Send Client
+      if (a.challanEnabled && Number(a.challanDay || 25) === dayNum && hhmm >= (a.challanTime || '12:00')) {
+        const key = `CHALLAN::${c.id}::${today}`;
+        if (!fired[key]) {
+          fired[key] = now.toISOString(); dirty = true;
+          if (gspReady) {
+            const r = await gspService.fetchFromGSP({ kind: 'challan', client: c, period });
+            if (r.ok && a.challanAutoSend) {
+              await this.dispatchToClient({ kind: 'challan', client: c, period, filePath: r.summaryPath || r.filePath, fileName: r.fileName, lang: a.lang });
+            }
+          } else {
+            this.notify(`GST Challan Day — ${c.name}`, `Download PMT-06 Challan from gst.gov.in; Watcher will auto-save by client name & prepare WhatsApp!`, 'automation');
+            store.appendLog({ type: 'challan_prompt', status: 'info', clientId: c.id, clientName: c.name, message: `Challan scheduled prompt fired (Day ${a.challanDay || 25}).` });
+          }
+        }
+      }
     }
 
     if (dirty) store.writeJSON(store.files.firedLog(), fired);
