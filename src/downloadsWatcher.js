@@ -56,6 +56,11 @@ function matchClient(clients, fileName, contentSample) {
 // Smart Downloads Watcher: whenever user downloads GSTR-1/2B/3B/Challan/EWB from gst.gov.in,
 // it automatically detects, renames with Client Name, files into Documents\GSTFlowPro\Clients\<Name>\<Type>\,
 // and triggers auto-send / WhatsApp notification!
+function detectARN(contentSample) {
+  const m = String(contentSample || '').match(/\b(AA\d{13}|[A-Z]{2}\d{13})\b/);
+  return m ? m[1] : '';
+}
+
 class DownloadsWatcher {
   constructor(onFileAutoFiled) {
     this.onFileAutoFiled = onFileAutoFiled;
@@ -116,6 +121,7 @@ class DownloadsWatcher {
       const client = matchClient(clients, entry, sample);
       const clientName = client ? client.name : 'Unassigned_GST_Downloads';
       const period = detectPeriod(entry, sample);
+      const arn = detectARN(sample);
       const cleanClient = store.sanitizeName(clientName);
       const destFolder = store.getClientFolder(clientName, category);
       const newFileName = `${cleanClient}_${category.toUpperCase()}_${period}${ext}`;
@@ -129,17 +135,26 @@ class DownloadsWatcher {
         seen[sig] = destPath;
         changed = true;
 
+        if (client && (category === 'gstr1' || category === 'gstr3b')) {
+          store.setFilingStatus({
+            clientId: client.id, period,
+            form: category === 'gstr1' ? 'GSTR1' : 'GSTR3B',
+            status: 'Filed', arn, filedDate: new Date().toISOString().slice(0, 10),
+            source: 'watcher', fileName: path.basename(destPath)
+          });
+        }
+
         store.appendLog({
           type: `auto_file_${category}`,
           status: 'success',
           clientId: client?.id || '',
           clientName,
           filePath: destPath,
-          message: `Auto-detected "${entry}" → saved as ${path.basename(destPath)}`
+          message: `Auto-detected "${entry}" → saved as ${path.basename(destPath)}${arn ? ` (ARN ${arn})` : ''}`
         });
 
         if (this.onFileAutoFiled) {
-          this.onFileAutoFiled({ category, client, clientName, period, destPath, fileName: path.basename(destPath), origName: entry });
+          this.onFileAutoFiled({ category, client, clientName, period, arn, destPath, fileName: path.basename(destPath), origName: entry });
         }
       } catch (err) {
         store.appendLog({ type: 'watcher_error', status: 'error', clientName, message: err.message });
@@ -150,4 +165,4 @@ class DownloadsWatcher {
   }
 }
 
-module.exports = { DownloadsWatcher, detectDocCategory, detectPeriod, matchClient };
+module.exports = { DownloadsWatcher, detectDocCategory, detectPeriod, detectARN, matchClient };

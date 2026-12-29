@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GSTFlow Pro v3.2 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v3.3 — Advance India GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -41,7 +41,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.2 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v3.3 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -51,7 +51,7 @@
           <span id="runtime-badge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Web Suite</span>
         </div>
         <div class="text-[var(--muted-foreground)] truncate" id="sidebar-biz-name">Sharma Tax &amp; Trade</div>
-        <div class="pt-1 border-t border-[var(--border)]/60 flex items-center justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Version 3.2.0</span><span class="font-semibold text-[var(--primary)]">Made by Ankit Patel</span></div>
+        <div class="pt-1 border-t border-[var(--border)]/60 flex items-center justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Version 3.3.0</span><span class="font-semibold text-[var(--primary)]">Made by Ankit Patel</span></div>
       </div>
     </aside>
 
@@ -95,7 +95,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v3.2.0 — Automated India GST 2.0 Suite</span>
+        <span>GSTFlow Pro v3.3.0 — Automated India GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -357,6 +357,27 @@
         { id:'RM-3', title:'IMS Review Before GSTR-2B Lock', clientId:'C3', form:'GSTR-2B', dueDate:'2027-01-14', time:'14:00', repeat:'Monthly', priority:'Medium', done:false, notes:'Accept/Reject Apex Tech pending bill' },
         { id:'RM-4', title:'GSTR-3B Monthly Payment', clientId:'C1', form:'GSTR-3B', dueDate:'2027-01-20', time:'12:00', repeat:'Monthly', priority:'High', done:false, notes:'Locked liability from GSTR-1' }
       ],
+      filingStatus: (() => {
+        const m = {};
+        const set = (cid, p, f, arn, d, src) => { m[`${cid}::${p}::${f}`] = { clientId:cid, period:p, form:f, status:'Filed', arn, filedDate:d, source:src }; };
+        ['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'].forEach((p, idx) => {
+          set('C1', p, 'GSTR1', `AA27${p.slice(5)}${p.slice(2,4)}0010${idx}1`, `${p}-10`, idx===7?'vault':'manual');
+          set('C1', p, 'GSTR3B', `AA27${p.slice(5)}${p.slice(2,4)}0020${idx}2`, `${p}-19`, idx===7?'vault':'manual');
+        });
+        ['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'].forEach((p, idx) => {
+          set('C2', p, 'GSTR1', `AA07${p.slice(5)}${p.slice(2,4)}0030${idx}1`, `${p}-11`, 'manual');
+          set('C2', p, 'GSTR3B', `AA07${p.slice(5)}${p.slice(2,4)}0040${idx}2`, `${p}-20`, 'manual');
+        });
+        // C2 (Apex Tech) Nov 2026 left UNFILED intentionally to showcase Overdue alerts & auto-reminders!
+        ['2026-06','2026-09'].forEach((p, idx) => {
+          set('C3', p, 'GSTR1', `AA24${p.slice(5)}${p.slice(2,4)}0050${idx}1`, `${p}-12`, 'manual');
+          set('C3', p, 'GSTR3B', `AA24${p.slice(5)}${p.slice(2,4)}0060${idx}2`, `${p}-21`, 'manual');
+        });
+        ['2026-06','2026-09'].forEach((p, idx) => {
+          set('C4', p, 'GSTR1', `AA29${p.slice(5)}${p.slice(2,4)}0070${idx}1`, `${p}-12`, 'manual');
+        });
+        return m;
+      })(),
       waLogs: [
         { id:'WL-1', date:'2026-12-20 15:10', clientId:'C1', template:'GSTR-1 Filed Confirmation', lang:'en', docName:'GSTR1_27AABCU9603R1ZN_112026.json' }
       ]
@@ -729,6 +750,8 @@
     waState: { clientId:'C1', templateId:'gstr3b_due', lang:'en', selectedDocIds:['DOC-1','DOC-2'], customAmount:'', customDue:'2027-01-20', message:'', autoDirty:true },
     toolSubTab: 'gstin',
     dueFilter: 'All',
+    filingFY: '2026-27',
+    filingFilter: 'ALL',
     remFilter: 'Active',
     importTarget: 'invoices',
     importParsed: [],
@@ -746,10 +769,16 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.2';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v3.3';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
+        if (window.gstDesktop.syncFilingStatus) window.gstDesktop.syncFilingStatus(this.state.filingStatus || {});
+        if (window.gstDesktop.onFilingUpdated) window.gstDesktop.onFilingUpdated((map) => {
+          this.state.filingStatus = map || {};
+          this.save(false);
+          if (this.tab === 'filing' || this.tab === 'dashboard') this.render();
+        });
         if (window.gstDesktop.onNavigate) window.gstDesktop.onNavigate((tab) => { if (tab) this.navigate(tab); });
         if (window.gstDesktop.onFileAutoFiled) window.gstDesktop.onFileAutoFiled((info) => {
           this.state.docsMeta.unshift({
@@ -757,6 +786,9 @@
             name: info.fileName, mime: 'application/octet-stream', size: 0,
             uploadedAt: new Date().toISOString().slice(0,19), notes: `Auto-filed from Downloads (${info.destPath})`
           });
+          if (info.clientId && (info.category === 'gstr1' || info.category === 'gstr3b')) {
+            this.markFiledLocal(info.clientId, info.period, info.category === 'gstr1' ? 'GSTR1' : 'GSTR3B', 'Filed', info.arn || '', info.fileName, 'watcher');
+          }
           this.save(); toast(`Auto-saved ${info.category.toUpperCase()} for ${info.clientName}!`, 'success');
           if (this.tab === 'documents' || this.tab === 'automation') this.render();
         });
@@ -776,10 +808,11 @@
       this.checkLocalAlertsToast();
     },
 
-    save() {
+    save(pushDesktop = true) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch {}
       if (window.gstDesktop && window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
-      if (window.gstDesktop && window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
+      if (pushDesktop && window.gstDesktop && window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
+      if (pushDesktop && window.gstDesktop && window.gstDesktop.syncFilingStatus) window.gstDesktop.syncFilingStatus(this.state.filingStatus || {});
       document.getElementById('sidebar-biz-name').textContent = this.state.profile.bizName;
       this.renderNav();
       this.renderAlerts();
@@ -837,6 +870,7 @@
           { id:'tools', label:'GSTIN / Late Fee / HSN', icon:'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' }
         ]},
         { title:'Returns & Recon', items:[
+          { id:'filing', label:'Filing Status', badge:this.getUnfiledStats().overdue||'', icon:'M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z' },
           { id:'returns', label:'GST Return Assistant', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4' },
           { id:'purchases', label:'IMS & Purchases', badge:pendingIms||'', icon:'M3 3h18v18H3zM3 9h18M9 21V9' }
         ]},
@@ -930,6 +964,7 @@
         invoices:['Invoices & Sales Ledger', 'B2B, B2CL, B2CS, Exports & Credit/Debit Notes • A4 Print'],
         calculator:['GST Calculator & History', 'GST 2.0 (0/5/18/40%) vs Legacy (12/28%) • Saved Calculations'],
         tools:['GSTIN Checker, Late Fee & HSN', 'Single & Bulk Mod-36 Validator • Interest/Late Fee • E-Way Bill'],
+        filing:['Month-wise Filing Status', 'Auto-tracked GSTR-1 & GSTR-3B Matrix • Overdue Unfiled Auto-Reminders'],
         returns:['GST Return Assistant', 'GSTR-1 & 3B CSV Review • GSTR-2A/2B Reconciliation • Purchase Matching'],
         purchases:['IMS & Purchase Register', '2026 Invoice Management System (Accept / Reject / Pending) & Set-off'],
         clients:['Client Management', 'Party Master • GSTIN & Mobile • WhatsApp Opt-in • Archive • Reports'],
@@ -954,6 +989,7 @@
         case 'invoices': this.renderInvoices(mv); break;
         case 'calculator': this.renderCalculator(mv); break;
         case 'tools': this.renderTools(mv); break;
+        case 'filing': this.renderFilingStatus(mv); break;
         case 'returns': this.renderReturns(mv); break;
         case 'purchases': this.renderPurchases(mv); break;
         case 'clients': this.renderClients(mv); break;
@@ -992,6 +1028,17 @@
             `).join('')}
           </div>
 
+          ${(() => {
+            const fs = this.getUnfiledStats();
+            if (!fs.overdue && !fs.dueSoon) return '';
+            return `<div class="rounded-xl p-3.5 border flex flex-wrap items-center justify-between gap-3 text-xs ${fs.overdue?'bg-[var(--error)]/10 border-[var(--error)]/30':'bg-[var(--warning)]/15 border-[var(--warning)]/30'}">
+              <div>
+                <div class="font-bold text-sm ${fs.overdue?'text-[var(--error)]':'text-[var(--warning)]'}">${fs.overdue?`⚠ ${fs.overdue} Overdue Unfiled Return(s) Detected!`:`• ${fs.dueSoon} Return(s) Due Soon`}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Unfiled GSTR-1: <strong>${fs.g1Overdue}</strong> overdue • Unfiled GSTR-3B: <strong>${fs.g3Overdue}</strong> overdue (${this.filingFY})</div>
+              </div>
+              <button onclick="app.navigate('filing')" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">Open Month-wise Matrix →</button>
+            </div>`;
+          })()}
           <!-- Quick Launch Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
             ${[
@@ -2694,6 +2741,11 @@
           id:did, clientId, category, period:this.state.period==='ALL'?'2026-12':this.state.period,
           name:f.name, mime:f.type||'application/octet-stream', size:f.size, uploadedAt:new Date().toISOString().slice(0,19), notes:'Uploaded to client vault'
         });
+        if (category === 'gstr1' || category === 'gstr3b') {
+          let arn = '';
+          try { if (/text|json|csv/.test(f.type) || /\.(txt|json|csv)$/i.test(f.name)) { const m = (await f.text()).match(/\b(AA\d{13}|[A-Z]{2}\d{13})\b/); if (m) arn = m[1]; } } catch {}
+          this.markFiledLocal(clientId, this.state.period==='ALL'?TODAY.slice(0,7):this.state.period, category==='gstr1'?'GSTR1':'GSTR3B', 'Filed', arn, f.name, 'vault');
+        }
       }
       this.save(); this.render(); toast(`Stored ${files.length} file(s) in Document Center`, 'success');
     },
@@ -2737,6 +2789,224 @@
       this.state.docsMeta = this.state.docsMeta.filter(x => x.id !== id);
       memBlobs.delete(id); idbDel(id);
       this.save(); this.render(); toast('Document removed', 'info');
+    },
+
+    // ================= 5B. MONTH-WISE FILING STATUS TRACKER (v3.3) =================
+    fyMonthsList(fy = this.filingFY) {
+      const startY = Number((fy || '2026-27').split('-')[0]) || 2026;
+      const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const arr = [];
+      for (let i = 0; i < 12; i++) {
+        const dt = new Date(startY, 3 + i, 1);
+        const y = dt.getFullYear(), m = dt.getMonth() + 1;
+        arr.push({ period: `${y}-${String(m).padStart(2,'0')}`, label: `${names[m-1]} ${String(y).slice(2)}`, mm: m });
+      }
+      return arr;
+    },
+    getDueDateForReturn(period, form, client) {
+      const grpA = new Set(['22','23','24','26','27','29','30','31','32','33','34','35','36','37','97']);
+      const isQ = client?.scheme === 'QRMP';
+      const day = form === 'GSTR1' ? (isQ ? 13 : 11) : (isQ ? (grpA.has(client?.state) ? 22 : 24) : 20);
+      const [y, m] = period.split('-').map(Number);
+      const dt = new Date(y, m, day);
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    },
+    getCellStatus(client, period, form) {
+      if (client.scheme === 'Composition') return { state:'na', label:'CMP' };
+      const mm = Number(period.slice(5,7));
+      if (client.scheme === 'QRMP' && ![6,9,12,3].includes(mm)) return { state:'opt', label:'Opt' };
+      const rec = (this.state.filingStatus || {})[`${client.id}::${period}::${form}`];
+      if (rec && rec.status === 'Filed') return { state:'filed', label:'✓', rec, dueDate:this.getDueDateForReturn(period, form, client) };
+      const dueDate = this.getDueDateForReturn(period, form, client);
+      const diff = daysBetween(TODAY, dueDate);
+      if (diff < 0) return { state:'overdue', label:'!', diff, dueDate };
+      if (diff <= 3) return { state:'soon', label:'•', diff, dueDate };
+      return { state:'pending', label:'–', diff, dueDate };
+    },
+    getUnfiledStats() {
+      const months = this.fyMonthsList(this.filingFY);
+      let g1Filed=0, g1Overdue=0, g3Filed=0, g3Overdue=0, dueSoon=0;
+      for (const c of (this.state?.clients || [])) {
+        if (c.scheme === 'Composition') continue;
+        for (const mo of months) {
+          const s1 = this.getCellStatus(c, mo.period, 'GSTR1');
+          const s3 = this.getCellStatus(c, mo.period, 'GSTR3B');
+          if (s1.state==='filed') g1Filed++; else if (s1.state==='overdue') g1Overdue++; else if (s1.state==='soon') dueSoon++;
+          if (s3.state==='filed') g3Filed++; else if (s3.state==='overdue') g3Overdue++; else if (s3.state==='soon') dueSoon++;
+        }
+      }
+      return { g1Filed, g1Overdue, g3Filed, g3Overdue, overdue: g1Overdue + g3Overdue, dueSoon };
+    },
+    markFiledLocal(clientId, period, form, status='Filed', arn='', fileName='', source='manual') {
+      if (!this.state.filingStatus) this.state.filingStatus = {};
+      const key = `${clientId}::${period}::${form}`;
+      if (status === 'Pending') delete this.state.filingStatus[key];
+      else this.state.filingStatus[key] = { clientId, period, form, status:'Filed', arn, filedDate:TODAY, source, fileName };
+    },
+    renderFilingStatus(el) {
+      const months = this.fyMonthsList(this.filingFY);
+      const st = this.getUnfiledStats();
+      const clients = this.state.clients.filter(c => {
+        if (this.filingFilter === 'MONTHLY') return c.scheme === 'Monthly';
+        if (this.filingFilter === 'QRMP') return c.scheme === 'QRMP';
+        if (this.filingFilter === 'OVERDUE') return months.some(mo => this.getCellStatus(c, mo.period, 'GSTR1').state==='overdue' || this.getCellStatus(c, mo.period, 'GSTR3B').state==='overdue');
+        return true;
+      });
+      const pill = (cs, cid, p, form) => {
+        const cls = cs.state==='filed' ? 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30'
+          : cs.state==='overdue' ? 'bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/40 font-bold'
+          : cs.state==='soon' ? 'bg-[var(--warning)]/20 text-[var(--warning)] border-[var(--warning)]/40 font-bold'
+          : cs.state==='opt' || cs.state==='na' ? 'bg-[var(--secondary)]/60 text-[var(--muted-foreground)] border-transparent'
+          : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]';
+        const tip = cs.state==='filed' ? `${form} Filed ${cs.rec?.filedDate||''} ${cs.rec?.arn?'ARN: '+cs.rec.arn:''}` : cs.state==='opt' ? 'Optional (QRMP M1/M2)' : cs.dueDate ? `${form} due ${cs.dueDate}` : cs.label;
+        const click = cs.state==='na' ? '' : `onclick="app.openFilingCellModal('${cid}','${p}','${form}')"`;
+        return `<button ${click} title="${esc(tip)}" class="w-8 h-6 rounded border text-[11px] leading-none hover:opacity-80 ${cls}">${form==='GSTR1'?'1':'3'}${cs.label}</button>`;
+      };
+      el.innerHTML = `
+        <div class="space-y-4 text-xs">
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSTR-1 Filed</div><div class="text-xl font-bold text-[var(--success)] mt-1">${st.g1Filed}</div></div>
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSTR-1 Unfiled Overdue</div><div class="text-xl font-bold text-[var(--error)] mt-1">${st.g1Overdue}</div></div>
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSTR-3B Filed</div><div class="text-xl font-bold text-[var(--success)] mt-1">${st.g3Filed}</div></div>
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSTR-3B Unfiled Overdue</div><div class="text-xl font-bold text-[var(--error)] mt-1">${st.g3Overdue}</div></div>
+          </div>
+
+          <!-- Controls -->
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="app.filingFY=this.value;app.renderFilingStatus(document.getElementById('main-view'))" class="h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-medium">
+                <option value="2026-27" ${this.filingFY==='2026-27'?'selected':''}>FY 2026-27</option>
+                <option value="2025-26" ${this.filingFY==='2025-26'?'selected':''}>FY 2025-26</option>
+              </select>
+              ${[['ALL','All Clients'],['OVERDUE','Overdue Only'],['MONTHLY','Monthly'],['QRMP','QRMP']].map(([k,l]) => `<button onclick="app.filingFilter='${k}';app.renderFilingStatus(document.getElementById('main-view'))" class="px-2.5 py-1 rounded-full border ${this.filingFilter===k?'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent':'bg-[var(--background)] border-[var(--border)]'}">${l}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="app.syncAllFilingGSP()" class="h-8 px-3 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Check via GSP API</button>
+              <button onclick="app.exportFilingStatusCSV()" class="h-8 px-3 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Export Report CSV</button>
+            </div>
+          </div>
+
+          <!-- Legend & How Auto-Detection Works -->
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-medium text-[var(--success)]">1✓ / 3✓ Filed</span>
+              <span class="font-bold text-[var(--error)]">1! / 3! Overdue Unfiled</span>
+              <span class="font-bold text-[var(--warning)]">1• / 3• Due ≤3d</span>
+              <span class="text-[var(--muted-foreground)]">1– / 3– Upcoming</span>
+              <span class="text-[var(--muted-foreground)]">Opt = QRMP M1/M2</span>
+            </div>
+            <span class="text-[var(--muted-foreground)]">Auto-updates on Downloads Watcher / Document upload / GSP sync • Unfiled returns trigger daily Windows alerts!</span>
+          </div>
+
+          <!-- Matrix Table -->
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="p-2.5 text-left sticky left-0 bg-[var(--background)] min-w-[175px]">Client / Scheme</th>
+                  ${months.map(mo => `<th class="p-2 text-center whitespace-nowrap">${mo.label}</th>`).join('')}
+                  <th class="p-2.5 text-right whitespace-nowrap">Verify</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${clients.map(c => `<tr class="border-b border-[var(--border)]/60">
+                  <td class="p-2.5 sticky left-0 bg-[var(--card)] min-w-[175px]">
+                    <div class="font-semibold truncate max-w-[170px]">${esc(c.name)}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">${esc(c.scheme)} • <span class="font-mono">${esc((c.gstin||'').slice(0,10)||'Unreg')}</span></div>
+                  </td>
+                  ${months.map(mo => `<td class="p-1.5 text-center whitespace-nowrap">
+                    <div class="inline-flex flex-col gap-0.5">
+                      ${pill(this.getCellStatus(c, mo.period, 'GSTR1'), c.id, mo.period, 'GSTR1')}
+                      ${pill(this.getCellStatus(c, mo.period, 'GSTR3B'), c.id, mo.period, 'GSTR3B')}
+                    </div>
+                  </td>`).join('')}
+                  <td class="p-2.5 text-right whitespace-nowrap">
+                    <button onclick="app.verifyClientOnPortal('${esc(c.gstin||'')}')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]" title="Copies GSTIN & opens official Search Taxpayer portal">Portal ↗</button>
+                  </td>
+                </tr>`).join('') || `<tr><td colspan="14" class="p-8 text-center text-[var(--muted-foreground)]">No clients match this filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+    openFilingCellModal(cid, period, form) {
+      const c = this.state.clients.find(x => x.id === cid); if (!c) return;
+      const cs = this.getCellStatus(c, period, form);
+      const rec = cs.rec || {};
+      this.openModal(`${form === 'GSTR1' ? 'GSTR-1' : 'GSTR-3B'} — ${c.name} (${monthLabel(period)})`, `
+        <form onsubmit="app.saveFilingCell(event,'${cid}','${period}','${form}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-lg ${cs.state==='filed'?'bg-[var(--success)]/15 text-[var(--success)]':cs.state==='overdue'?'bg-[var(--error)]/15 text-[var(--error)]':'bg-[var(--background)] border border-[var(--border)]'} font-medium">
+            Current Status: <strong>${cs.state.toUpperCase()}</strong> ${cs.dueDate ? `• Due Date: ${cs.dueDate}` : ''} ${rec.source ? `• Source: ${esc(rec.source)}` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Status</span>
+              <select name="status" class="w-full h-8 px-2 rounded bg-[var(--background)] border border-[var(--border)]">
+                <option value="Filed" ${cs.state==='filed'?'selected':''}>Filed</option>
+                <option value="Pending" ${cs.state!=='filed'?'selected':''}>Not Filed / Pending</option>
+              </select>
+            </label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)]">Filing Date</span>
+              <input type="date" name="filedDate" value="${esc(rec.filedDate || TODAY)}" class="w-full h-8 px-2 rounded bg-[var(--background)] border border-[var(--border)]"/>
+            </label>
+            <label class="sm:col-span-2 space-y-1"><span class="text-[var(--muted-foreground)]">ARN (Acknowledgement Reference Number)</span>
+              <input name="arn" value="${esc(rec.arn || '')}" placeholder="e.g. AA2711260098123" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono uppercase"/>
+            </label>
+          </div>
+          <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-[var(--border)]">
+            <div class="flex gap-2">
+              <button type="button" onclick="app.sendUnfiledReminderWA('${cid}','${period}','${form}')" class="px-3 py-1.5 rounded bg-[var(--success)] text-white font-medium">Send WA Reminder</button>
+              <button type="button" onclick="app.verifyClientOnPortal('${esc(c.gstin||'')}')" class="px-3 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Verify on Portal</button>
+            </div>
+            <button type="submit" class="px-4 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Save Status</button>
+          </div>
+        </form>
+      `);
+    },
+    saveFilingCell(e, cid, period, form) {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const st = fd.get('status');
+      this.markFiledLocal(cid, period, form, st, String(fd.get('arn')||'').trim().toUpperCase(), '', 'manual');
+      if (st === 'Filed') this.state.filingStatus[`${cid}::${period}::${form}`].filedDate = fd.get('filedDate') || TODAY;
+      this.save(); this.closeModal(); this.render(); toast(`${form} (${period}) marked ${st}`, 'success');
+    },
+    verifyClientOnPortal(gstin) {
+      if (gstin) copyText(gstin, `Copied ${gstin} — paste on GST Portal Search Taxpayer`);
+      if (window.gstDesktop?.openTrackPortal) window.gstDesktop.openTrackPortal(gstin);
+      else window.open('https://services.gst.gov.in/services/searchtp', '_blank', 'noopener');
+    },
+    async sendUnfiledReminderWA(cid, period, form) {
+      const c = this.state.clients.find(x => x.id === cid); if (!c) return;
+      const msg = `Dear ${c.name},\n\nAction Required: Your *${form==='GSTR1'?'GSTR-1':'GSTR-3B'}* return for *${monthLabel(period)}* (GSTIN: ${c.gstin||'N/A'}) is still *NOT FILED*.\n\nPlease confirm / share pending records immediately to avoid late fees and interest.\n\nRegards,\n${this.state.profile.bizName}`;
+      this.waState.clientId = c.id; this.waState.message = msg; this.waState.autoDirty = false;
+      this.closeModal(); this.navigate('whatsapp');
+    },
+    async syncAllFilingGSP() {
+      if (!window.gstDesktop?.trackFilingGSP) return toast('GSP live sync runs inside the Windows EXE (when GSP API is configured).', 'info');
+      let updated = 0, anyCfg = true;
+      for (const c of this.state.clients) {
+        if (!c.gstin || c.scheme === 'Composition') continue;
+        const r = await window.gstDesktop.trackFilingGSP({ client: c, fy: this.filingFY });
+        if (r.needsConfig) { anyCfg = false; break; }
+        if (r.ok) updated += r.updated || 0;
+      }
+      if (!anyCfg) toast('GSP API not configured — use Downloads Watcher or "Portal ↗" button to verify free!', 'info');
+      else toast(`Synced ${updated} filed record(s) from GSP API!`, 'success');
+      this.render();
+    },
+    exportFilingStatusCSV() {
+      const months = this.fyMonthsList(this.filingFY);
+      const rows = [];
+      for (const c of this.state.clients) {
+        const row = { Client: c.name, GSTIN: c.gstin, Scheme: c.scheme };
+        for (const mo of months) {
+          row[`${mo.label}_GSTR1`] = this.getCellStatus(c, mo.period, 'GSTR1').state.toUpperCase();
+          row[`${mo.label}_GSTR3B`] = this.getCellStatus(c, mo.period, 'GSTR3B').state.toUpperCase();
+        }
+        rows.push(row);
+      }
+      downloadCSV(rows, `GST_Filing_Status_FY_${this.filingFY}.csv`);
     },
 
     // ================= 9B. GST AUTOMATION HUB (v3.0) =================
@@ -3299,7 +3569,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.2.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v3.3.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3360,12 +3630,12 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'3.2.0',
+        name:'gstflow-pro', version:'3.3.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },
         build:{ appId:'in.gstflow.pro', productName:'GSTFlow Pro', directories:{ output:'dist' }, files:['main.js','preload.js','app/**/*'], win:{ target:[{ target:'nsis', arch:['x64'] },{ target:'portable', arch:['x64'] }], artifactName:'${productName}-${version}-${arch}.${ext}' }, nsis:{ oneClick:false, perMachine:false, allowToChangeInstallationDirectory:true, createDesktopShortcut:true, createStartMenuShortcut:true, shortcutName:'GSTFlow Pro' }, portable:{ artifactName:'${productName}-Portable-${version}.exe' } },
-        devDependencies:{ electron:'^33.2.0', 'electron-builder':'^25.1.8' }
+        devDependencies:{ electron:'^33.3.0', 'electron-builder':'^25.1.8' }
       }, null, 2);
       const mainJs = `'use strict';
 const { app, BrowserWindow, ipcMain, Notification, shell, Menu } = require('electron');

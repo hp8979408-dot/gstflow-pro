@@ -44,7 +44,8 @@ const files = {
   autoLog: () => path.join(getDataRoot(), 'automation-log.json'),
   seenDownloads: () => path.join(getDataRoot(), 'seen-downloads.json'),
   secrets: () => path.join(getDataRoot(), 'secrets.enc.json'),
-  queue: () => path.join(getDataRoot(), 'wa-queue.json')
+  queue: () => path.join(getDataRoot(), 'wa-queue.json'),
+  filingStatus: () => path.join(getDataRoot(), 'filing-status.json')
 };
 
 function readJSON(fp, fallback) {
@@ -109,6 +110,7 @@ function defaultConfig() {
   return {
     autoStart: true,
     remindersEnabled: true,
+    unfiledRemindersEnabled: true,
     notifyDaysBefore: 3,
     watchDownloads: true,
     downloadsPath: '',
@@ -117,6 +119,7 @@ function defaultConfig() {
     gspGstr2bEndpoint: '/gstr2b/v1.0/returns',
     gspGstr3bEndpoint: '/gstr3b/v1.0/returns',
     gspChallanEndpoint: '/payments/v1.0/challan',
+    gspTrackEndpoint: '/returns/v1.0/track',
     waApiVersion: 'v21.0',
     waAutoSendEnabled: true,
     businessName: 'Sharma Tax & Trade Co.'
@@ -131,6 +134,30 @@ function saveConfig(patch) {
   const next = { ...getConfig(), ...patch };
   writeJSON(files.config(), next);
   return next;
+}
+
+function setFilingStatus({ clientId, period, form, status = 'Filed', arn = '', filedDate = '', source = 'manual', fileName = '' }) {
+  if (!clientId || !period || !form) return null;
+  const map = readJSON(files.filingStatus(), {});
+  const normForm = String(form).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const key = `${clientId}::${period}::${normForm}`;
+  map[key] = {
+    clientId,
+    period,
+    form: normForm,
+    status,
+    arn: arn || map[key]?.arn || '',
+    filedDate: filedDate || map[key]?.filedDate || new Date().toISOString().slice(0, 10),
+    source,
+    fileName: fileName || map[key]?.fileName || '',
+    updatedAt: new Date().toISOString()
+  };
+  writeJSON(files.filingStatus(), map);
+  return map[key];
+}
+
+function getFilingStatusMap() {
+  return readJSON(files.filingStatus(), {});
 }
 
 function appendLog(entry) {
@@ -174,6 +201,8 @@ module.exports = {
   getMaskedSecrets,
   getConfig,
   saveConfig,
+  setFilingStatus,
+  getFilingStatusMap,
   appendLog,
   getLogs,
   enqueueWA,

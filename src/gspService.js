@@ -117,4 +117,39 @@ function saveLocalSummarySlip({ kind, client, period, payload }) {
   return { ok: true, filePath: htmlPath, jsonPath, fileName: path.basename(htmlPath), period: retPeriod };
 }
 
-module.exports = { fetchFromGSP, saveLocalSummarySlip, formatRetPeriod, prevMonthPeriod };
+async function trackFilingStatus({ client, fy = '2026-27' }) {
+  const cfg = store.getConfig();
+  const sec = store.loadSecrets();
+  if (!cfg.gspBaseUrl || !sec.gspClientId || !sec.gspClientSecret) {
+    return { ok: false, needsConfig: true, message: 'GSP API not configured. Download acknowledgements to auto-detect status, or click "Verify on GST Portal".' };
+  }
+  const base = cfg.gspBaseUrl.replace(/\/+$/, '');
+  const ep = cfg.gspTrackEndpoint || '/returns/v1.0/track';
+  const url = `${base}${ep}?gstin=${encodeURIComponent(client.gstin || '')}&fy=${encodeURIComponent(fy)}`;
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json', client_id: sec.gspClientId, client_secret: sec.gspClientSecret, username: sec.gspUsername || '' }
+    });
+    if (!res.ok) return { ok: false, message: `GSP track HTTP ${res.status}` };
+    const data = await res.json();
+    const rows = data.EFiledlist || data.data?.EFiledlist || data.records || [];
+    let updated = 0;
+    for (const r of rows) {
+      const rt = String(r.rtntype || r.form || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (rt !== 'GSTR1' && rt !== 'GSTR3B') continue;
+      const fp = String(r.ret_prd || r.period || '');
+      const period = fp.length === 6 ? `${fp.slice(2, 6)}-${fp.slice(0, 2)}` : fp;
+      if (period && String(r.status || 'Filed').toLowerCase() === 'filed') {
+        store.setFilingStatus({ clientId: client.id, period, form: rt, status: 'Filed', arn: r.arn || '', filedDate: r.dof || '', source: 'gsp' });
+        updated++;
+      }
+    }
+    store.appendLog({ type: 'filing_track_gsp', status: 'success', clientId: client.id, clientName: client.name, message: `Synced ${updated} filed return record(s) from GSP API for FY ${fy}` });
+    return { ok: true, updated };
+  } catch (err) {
+    return { ok: false, message: err.message };
+  }
+}
+
+module.exports = { fetchFromGSP, saveLocalSummarySlip, trackFilingStatus, formatRetPeriod, prevMonthPeriod };

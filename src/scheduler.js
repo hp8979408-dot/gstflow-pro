@@ -33,6 +33,14 @@ function buildMessage({ kind, client, period, fileName, lang = 'en', bizName }) 
     challan: {
       en: `Dear ${cname},\n\nYour *GST Challan (PMT-06)* for *${period}* (GSTIN: ${gstin}) is ready: *${fileName}*.\n\nKindly complete the payment and share receipt.\n\nRegards,\n${bizName}`,
       hi: `नमस्ते ${cname},\n\nआपका *${period}* का *GST चालान (PMT-06)* (GSTIN: ${gstin}) तैयार है: *${fileName}*।\n\nकृपया भुगतान करके रसीद साझा करें।\n\nधन्यवाद,\n${bizName}`
+    },
+    gstr1_unfiled: {
+      en: `Dear ${cname},\n\n*Action Required:* Your *GSTR-1* return for *${period}* (GSTIN: ${gstin}) is still *NOT FILED*.\n\nPlease share pending sales invoices immediately to avoid late fees and interest.\n\nRegards,\n${bizName}`,
+      hi: `नमस्ते ${cname},\n\n*जरूरी सूचना:* आपका *${period}* का *GSTR-1* रिटर्न (GSTIN: ${gstin}) अभी तक *फाइल नहीं हुआ है*।\n\nकृपया लेट फीस से बचने के लिए बकाया सेल्स बिल तुरंत भेजें।\n\nधन्यवाद,\n${bizName}`
+    },
+    gstr3b_unfiled: {
+      en: `Dear ${cname},\n\n*Action Required:* Your *GSTR-3B* return for *${period}* (GSTIN: ${gstin}) is still *NOT FILED*.\n\nLate fee ₹50/day (₹20/day for Nil) + 18% p.a. interest applies after the due date. Please confirm payment.\n\nRegards,\n${bizName}`,
+      hi: `नमस्ते ${cname},\n\n*जरूरी सूचना:* आपका *${period}* का *GSTR-3B* रिटर्न (GSTIN: ${gstin}) अभी तक *फाइल नहीं हुआ है*।\n\nदेरी पर ₹50/दिन लेट फीस (Nil के लिए ₹20/दिन) + 18% वार्षिक ब्याज लगता है।\n\nधन्यवाद,\n${bizName}`
     }
   };
   const set = templates[kind] || templates.gstr1_reminder;
@@ -195,6 +203,61 @@ class AutomationScheduler {
           } else {
             this.notify(`GST Challan Day — ${c.name}`, `Download PMT-06 Challan from gst.gov.in; Watcher will auto-save by client name & prepare WhatsApp!`, 'automation');
             store.appendLog({ type: 'challan_prompt', status: 'info', clientId: c.id, clientName: c.name, message: `Challan scheduled prompt fired (Day ${a.challanDay || 25}).` });
+          }
+        }
+      }
+    }
+
+    // 3. Automatic Month-wise Unfiled GSTR-1 & GSTR-3B Alerts
+    if (cfg.unfiledRemindersEnabled !== false && hhmm >= '09:30') {
+      const filingMap = store.getFilingStatusMap();
+      const grpA = new Set(['22','23','24','26','27','29','30','31','32','33','34','35','36','37','97']);
+      const fyStartYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+      const fyMonths = [];
+      for (let i = 0; i < 12; i++) {
+        const dt = new Date(fyStartYear, 3 + i, 1);
+        const pStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        if (pStr <= period) fyMonths.push(pStr);
+      }
+      const nextMonthDue = (pStr, day) => {
+        const [y, m] = pStr.split('-').map(Number);
+        const dt = new Date(y, m, day);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      };
+      for (const c of clients) {
+        if (!c || c.scheme === 'Composition') continue;
+        const isQ = c.scheme === 'QRMP';
+        const g3Day = isQ ? (grpA.has(c.state) ? 22 : 24) : 20;
+        const g1Day = isQ ? 13 : 11;
+        for (const pStr of fyMonths) {
+          const mm = Number(pStr.slice(5, 7));
+          if (isQ && ![6, 9, 12, 3].includes(mm)) continue;
+          for (const form of ['GSTR1', 'GSTR3B']) {
+            const fKey = `${c.id}::${pStr}::${form}`;
+            if (filingMap[fKey]?.status === 'Filed') continue;
+            const dueDate = nextMonthDue(pStr, form === 'GSTR1' ? g1Day : g3Day);
+            const daysLeft = diffDays(today, dueDate);
+            if (daysLeft <= 3) {
+              const rKey = `UNFILED::${fKey}::${today}`;
+              if (fired[rKey]) continue;
+              fired[rKey] = now.toISOString(); dirty = true;
+              const label = daysLeft < 0 ? `${Math.abs(daysLeft)}d OVERDUE` : daysLeft === 0 ? 'DUE TODAY' : `due in ${daysLeft}d`;
+              this.notify(
+                `Unfiled ${form === 'GSTR1' ? 'GSTR-1' : 'GSTR-3B'} — ${c.name}`,
+                `${pStr} is ${label} (due ${dueDate}). Click to view Filing Status.`,
+                'filing'
+              );
+              store.appendLog({ type: `unfiled_${form.toLowerCase()}`, status: daysLeft < 0 ? 'error' : 'info', clientId: c.id, clientName: c.name, message: `${form} for ${pStr} is NOT filed (${label})` });
+              if (daysLeft <= 0 && c.waOptIn) {
+                store.enqueueWA({
+                  clientId: c.id, clientName: c.name, mobile: c.mobile || '',
+                  kind: form === 'GSTR1' ? 'gstr1_unfiled' : 'gstr3b_unfiled', period: pStr,
+                  filePath: '', fileName: '',
+                  message: buildMessage({ kind: form === 'GSTR1' ? 'gstr1_unfiled' : 'gstr3b_unfiled', client: c, period: pStr, lang: c.auto?.lang || 'en', bizName: cfg.businessName }),
+                  waOptIn: true
+                });
+              }
+            }
           }
         }
       }

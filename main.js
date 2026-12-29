@@ -58,9 +58,12 @@ const scheduler = new AutomationScheduler({
   }
 });
 
-const watcher = new DownloadsWatcher(async ({ category, client, clientName, period, destPath, fileName }) => {
+const watcher = new DownloadsWatcher(async ({ category, client, clientName, period, arn, destPath, fileName }) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('automation:fileFiled', { category, clientId: client?.id || '', clientName, period, destPath, fileName });
+    mainWindow.webContents.send('automation:fileFiled', { category, clientId: client?.id || '', clientName, period, arn: arn || '', destPath, fileName });
+    if (client && (category === 'gstr1' || category === 'gstr3b')) {
+      mainWindow.webContents.send('filing:updated', store.getFilingStatusMap());
+    }
   }
   if (client && (category === 'gstr2b' || category === 'gstr3b' || category === 'challan')) {
     const autoSend = category === 'gstr2b' ? (client.auto?.gstr2bAutoSend !== false)
@@ -92,7 +95,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.2 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v3.3 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -165,7 +168,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.2 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v3.3 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -176,7 +179,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.2 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.3 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -240,6 +243,16 @@ ipcMain.handle('doc:reveal', async (_e, fp) => {
 ipcMain.handle('vault:path', async () => store.getVaultRoot());
 ipcMain.handle('wa:open', async (_e, url) => { openWhatsAppWindow(url || 'https://web.whatsapp.com/'); return { ok: true }; });
 ipcMain.handle('gst:openPortal', async () => { openGSTPortalWindow(); return { ok: true }; });
+ipcMain.handle('gst:openTrackPortal', async (_e, gstin) => {
+  if (gstin) clipboard.writeText(String(gstin).toUpperCase());
+  const win = new BrowserWindow({
+    width: 1120, height: 780,
+    title: 'Verify GST Filing Status (GSTIN copied to clipboard)',
+    webPreferences: { partition: 'persist:gstportal', contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  win.loadURL('https://services.gst.gov.in/services/searchtp');
+  return { ok: true };
+});
 ipcMain.handle('notify', async (_e, { title, body, nav }) => ({ ok: sendToastNotification(title, body, nav) }));
 
 ipcMain.handle('reminders:sync', async (_e, list) => {
@@ -249,6 +262,18 @@ ipcMain.handle('reminders:sync', async (_e, list) => {
 ipcMain.handle('clients:sync', async (_e, list) => {
   if (Array.isArray(list)) store.writeJSON(store.files.clients(), list);
   return { ok: true };
+});
+ipcMain.handle('filing:sync', async (_e, map) => {
+  if (map && typeof map === 'object') store.writeJSON(store.files.filingStatus(), map);
+  return { ok: true };
+});
+ipcMain.handle('filing:getAll', async () => store.getFilingStatusMap());
+ipcMain.handle('filing:trackGSP', async (_e, { client, fy }) => {
+  const res = await gspService.trackFilingStatus({ client, fy });
+  if (res.ok && mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('filing:updated', store.getFilingStatusMap());
+  }
+  return res;
 });
 ipcMain.handle('desktop:getConfig', async () => ({
   ...store.getConfig(),

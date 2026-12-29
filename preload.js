@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gstDesktop', {
   isElectron: true,
-  version: '3.2.0',
+  version: '3.3.0',
   platform: process.platform,
   // Document vault
   saveClientDoc: (payload) => ipcRenderer.invoke('doc:save', payload),
@@ -14,10 +14,14 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   // Windows & Notifications
   openWhatsApp: (url) => ipcRenderer.invoke('wa:open', url),
   openGSTPortal: () => ipcRenderer.invoke('gst:openPortal'),
+  openTrackPortal: (gstin) => ipcRenderer.invoke('gst:openTrackPortal', gstin),
   notify: (title, body, nav) => ipcRenderer.invoke('notify', { title, body, nav }),
   // Sync & Config
   syncReminders: (list) => ipcRenderer.invoke('reminders:sync', list),
   syncClients: (list) => ipcRenderer.invoke('clients:sync', list),
+  syncFilingStatus: (map) => ipcRenderer.invoke('filing:sync', map),
+  getFilingStatus: () => ipcRenderer.invoke('filing:getAll'),
+  trackFilingGSP: (payload) => ipcRenderer.invoke('filing:trackGSP', payload),
   getDesktopConfig: () => ipcRenderer.invoke('desktop:getConfig'),
   setDesktopConfig: (patch) => ipcRenderer.invoke('desktop:setConfig', patch),
   saveSecrets: (secObj) => ipcRenderer.invoke('desktop:saveSecrets', secObj),
@@ -34,5 +38,6 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   // Events from main
   onNavigate: (cb) => ipcRenderer.on('nav:go', (_e, tab) => cb(tab)),
   onAutomationUpdated: (cb) => ipcRenderer.on('automation:updated', (_e, item) => cb(item)),
-  onFileAutoFiled: (cb) => ipcRenderer.on('automation:fileFiled', (_e, info) => cb(info))
+  onFileAutoFiled: (cb) => ipcRenderer.on('automation:fileFiled', (_e, info) => cb(info)),
+  onFilingUpdated: (cb) => ipcRenderer.on('filing:updated', (_e, map) => cb(map))
 });
