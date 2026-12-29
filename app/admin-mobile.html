@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GSTFlow Admin" />
+  <title>GSTFlow Developer Console — Made by Ankit Patel</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #070b14; --card: #0f1726; --card2: #141f33; --border: rgba(255,255,255,0.09);
+      --fg: #f1f5f9; --muted: #8f9db5; --blue: #3b82f6; --green: #10b981;
+      --gold: #d4af37; --red: #f43f5e; --amber: #f59e0b;
+    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 10px 30px -16px rgba(0,0,0,0.65); }
+    .hero { background: radial-gradient(360px circle at 95% 0%, rgba(212,175,55,0.18), transparent 60%), radial-gradient(340px circle at 0% 100%, rgba(59,130,246,0.22), transparent 62%), var(--card); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#1d4ed8,#0f172a); border: 1px solid rgba(212,175,55,0.45); display: flex; align-items: center; justify-content: center; shrink: 0; }
+    .tag { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    .title { font-size: 17px; font-weight: 700; margin: 0; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-on { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .pill-off { background: rgba(244,63,94,0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-v { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-l { font-size: 12px; color: var(--muted); }
+    .btn { width: 100%; border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--fg); background: var(--card2); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.14s ease, opacity 0.16s ease; }
+    .btn:active { transform: scale(0.97); }
+    .btn-blue { background: linear-gradient(135deg,#2563eb,#4f46e5); border-color: transparent; color: #fff; }
+    .btn-green { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    .btn-amber { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    .btn-red { background: linear-gradient(135deg,#e11d48,#be123c); border-color: transparent; color: #fff; }
+    .inp { width: 100%; background: #0a101d; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; color: var(--fg); font-size: 16px; outline: none; }
+    .inp-pin { text-align: center; letter-spacing: 0.35em; font-size: 24px; font-weight: 800; font-family: ui-monospace, monospace; }
+    .inp:focus { border-color: var(--blue); }
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .log-item { background: #0a101d; border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; font-size: 12px; line-height: 1.4; }
+    .log-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 2px; font-family: ui-monospace, monospace; }
+    .st-success { color: #34d399; } .st-error { color: #fb7185; } .st-info { color: #60a5fa; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.6); z-index: 50; display: none; max-width: 92vw; text-align: center; }
+    .hidden { display: none !important; }
+    .fade { animation: fu 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+    @keyframes fu { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .foot { text-align: center; font-size: 12px; color: var(--muted); padding-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="card hero fade">
+      <div class="row">
+        <div class="brand">
+          <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5l7.5 3.3v5.8c0 4.8-3.2 8.2-7.5 9.9-4.3-1.7-7.5-5.1-7.5-9.9V5.8L12 2.5z" stroke="#d4af37" stroke-width="1.6" fill="rgba(59,130,246,0.22)"/>
+              <path d="M8.6 12.2l2.3 2.4 4.8-5.1" stroke="#6ee7b7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="tag">Developer Control</div>
+            <h1 class="title">GSTFlow Pro Admin</h1>
+            <div class="sub">Made by Ankit Patel</div>
+          </div>
+        </div>
+        <span id="conn-pill" class="pill pill-off"><span class="dot"></span><span id="conn-txt">Locked</span></span>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div id="login-view" class="card fade">
+      <div class="sub" style="margin-bottom:8px">Enter the 6-digit Pairing PIN shown on the PC app (<strong>Settings → Developer Remote</strong>):</div>
+      <form id="login-form" style="display:flex;flex-direction:column;gap:10px">
+        <input id="pin-input" class="inp inp-pin" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" required />
+        <button class="btn btn-blue" type="submit">Connect to PC App</button>
+      </form>
+      <div id="login-err" style="color:#fb7185;font-size:12px;margin-top:8px;text-align:center"></div>
+    </div>
+
+    <!-- Authenticated Console -->
+    <div id="dash-view" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+      <!-- PC Status & KPIs -->
+      <div class="card fade">
+        <div class="row" style="margin-bottom:12px">
+          <div>
+            <div class="sub">Connected Host</div>
+            <div id="pc-host" style="font-weight:700;font-size:15px">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="sub">Uptime</div>
+            <div id="pc-uptime" style="font-weight:700;font-variant-numeric:tabular-nums">0m</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="kpi"><div class="kpi-l">Clients</div><div id="k-clients" class="kpi-v">0</div></div>
+          <div class="kpi"><div class="kpi-l">Pending WA Queue</div><div id="k-queue" class="kpi-v">0</div></div>
+          <div class="kpi"><div class="kpi-l">Unfiled Overdue</div><div id="k-overdue" class="kpi-v" style="color:#fb7185">0</div></div>
+          <div class="kpi"><div class="kpi-l">Active Reminders</div><div id="k-rem" class="kpi-v" style="color:#34d399">0</div></div>
+        </div>
+        <div id="state-strip" style="margin-top:11px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px"></div>
+      </div>
+
+      <!-- Remote Controls (Lock, Pause, Alert, Kill Switch) -->
+      <div class="card fade" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row">
+          <div style="font-weight:700;font-size:14px">Remote PC Controls</div>
+          <button onclick="refreshStatus()" style="background:none;border:none;color:#60a5fa;font-size:12px;font-weight:700;cursor:pointer">Refresh</button>
+        </div>
+        <input id="ctrl-msg" class="inp" style="font-size:13px;padding:10px 12px" placeholder="Optional alert or lock message for PC user..." />
+        <div class="grid2">
+          <button id="btn-lock" class="btn btn-amber" onclick="sendControl(state.appLocked ? 'unlock' : 'lock')">Lock PC App</button>
+          <button id="btn-auto" class="btn btn-green" onclick="sendControl(state.remindersEnabled ? 'pause_automation' : 'resume_automation')">Pause Auto</button>
+        </div>
+        <div class="grid2">
+          <button class="btn" onclick="sendControl('check_now')">Run Checks Now</button>
+          <button class="btn" onclick="sendControl('notify')">Send PC Alert</button>
+        </div>
+        <button class="btn btn-red" onclick="confirmQuit()">Stop / Close PC App Remotely</button>
+      </div>
+
+      <!-- Live Activity Feed -->
+      <div class="card fade">
+        <div class="row" style="margin-bottom:10px">
+          <div style="font-weight:700;font-size:14px">Live Activity Log</div>
+          <span class="sub" id="log-count">0 events</span>
+        </div>
+        <div id="log-list" class="log-list">
+          <div class="sub">No activity recorded yet.</div>
+        </div>
+      </div>
+
+      <button class="btn" style="background:transparent" onclick="logout()">Sign Out Mobile Session</button>
+    </div>
+
+    <div class="foot">GSTFlow Pro v3.5 Developer Console • <strong style="color:var(--gold)">Made by Ankit Patel</strong><br/>Same Wi-Fi LAN Mode • Add to Home Screen for app icon</div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'gstflow_dev_token';
+  let token = localStorage.getItem(KEY) || '';
+  let pollTimer = null;
+  let state = { appLocked: false, remindersEnabled: true };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = 'none', 2800);
+  }
+  function fmtUp(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m ${sec % 60}s`;
+  }
+
+  function showDash(on) {
+    $('login-view').classList.toggle('hidden', on);
+    $('dash-view').classList.toggle('hidden', !on);
+    $('conn-pill').className = 'pill ' + (on ? 'pill-on' : 'pill-off');
+    $('conn-txt').textContent = on ? 'Live' : 'Locked';
+    if (on) { refreshStatus(); clearInterval(pollTimer); pollTimer = setInterval(refreshStatus, 5000); }
+    else clearInterval(pollTimer);
+  }
+
+  async function api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+    const res = await fetch(path, { ...opts, headers });
+    const data = await res.json().catch(() => ({ ok: false }));
+    if (res.status === 401 && path !== '/api/auth') {
+      token = ''; localStorage.removeItem(KEY); showDash(false);
+    }
+    return { status: res.status, data };
+  }
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('login-err').textContent = '';
+    const pin = $('pin-input').value.trim();
+    const { data } = await api('/api/auth', { method: 'POST', body: JSON.stringify({ pin }) });
+    if (!data.ok) { $('login-err').textContent = data.message || 'Wrong PIN'; return; }
+    token = data.token; localStorage.setItem(KEY, token); $('pin-input').value = '';
+    toast('Connected to GSTFlow Pro!');
+    showDash(true);
+  });
+
+  window.refreshStatus = async function() {
+    const { data } = await api('/api/status');
+    if (!data || !data.ok) return;
+    state = data;
+    $('pc-host').textContent = `${data.host || 'PC'} (${data.version || 'v3.5'})`;
+    $('pc-uptime').textContent = fmtUp(data.uptimeSec || 0);
+    $('k-clients').textContent = data.clientsCount ?? 0;
+    $('k-queue').textContent = data.pendingQueue ?? 0;
+    $('k-overdue').textContent = data.overdueCount ?? 0;
+    $('k-rem').textContent = data.activeReminders ?? 0;
+    $('btn-lock').textContent = data.appLocked ? 'Unlock PC App' : 'Lock PC App';
+    $('btn-lock').className = 'btn ' + (data.appLocked ? 'btn-green' : 'btn-amber');
+    $('btn-auto').textContent = data.remindersEnabled ? 'Pause Auto' : 'Resume Auto';
+    $('btn-auto').className = 'btn ' + (data.remindersEnabled ? 'btn-amber' : 'btn-green');
+    $('state-strip').innerHTML =
+      `<span>App: <strong style="color:${data.appLocked?'#fb7185':'#34d399'}">${data.appLocked?'LOCKED':'ACTIVE'}</strong></span>` +
+      `<span>• Auto: <strong style="color:${data.remindersEnabled?'#34d399':'#fcd34d'}">${data.remindersEnabled?'ON':'PAUSED'}</strong></span>` +
+      `<span>• Watcher: <strong>${data.watchDownloads?'ON':'OFF'}</strong></span>`;
+    const logs = Array.isArray(data.logs) ? data.logs : [];
+    $('log-count').textContent = `${logs.length} event(s)`;
+    $('log-list').innerHTML = logs.slice(0, 30).map(l => `
+      <div class="log-item">
+        <div class="log-meta"><span class="st-${esc(l.status)}">${esc((l.type||'event').toUpperCase())}</span><span>${esc((l.timestamp||'').slice(11,19))}</span></div>
+        <div>${esc(l.clientName ? l.clientName + ': ' : '')}${esc(l.message)}</div>
+      </div>
+    `).join('') || '<div class="sub">No activity recorded yet.</div>';
+  };
+
+  window.sendControl = async function(action) {
+    const message = $('ctrl-msg').value.trim();
+    const { data } = await api('/api/control', { method: 'POST', body: JSON.stringify({ action, message }) });
+    if (data && data.ok) {
+      toast(action === 'quit' ? 'Close command sent to PC app!' : `Command executed: ${action}`);
+      if (action === 'notify' || action === 'lock') $('ctrl-msg').value = '';
+      if (action !== 'quit') refreshStatus();
+      else { $('conn-pill').className = 'pill pill-off'; $('conn-txt').textContent = 'Stopped'; }
+    } else toast((data && data.message) || 'Command failed');
+  };
+
+  window.confirmQuit = function() {
+    if (confirm('Stop and close GSTFlow Pro on the PC right now?')) sendControl('quit');
+  };
+
+  window.logout = async function() {
+    await api('/api/logout', { method: 'POST' });
+    token = ''; localStorage.removeItem(KEY); showDash(false);
+    toast('Signed out');
+  };
+
+  if (token) showDash(true);
+})();
+</script>
+</body>
+</html>

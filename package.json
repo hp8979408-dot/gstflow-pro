@@ -1,7 +1,7 @@
 {
   "name": "gstflow-pro",
-  "version": "3.4.0",
-  "description": "GSTFlow Pro v3.4 (Made by Ankit Patel) — Automated India GST 2.0 PC Suite (Month-wise GSTR-1/3B Filing Status & Auto Unfiled Reminders, Zero-API Free Auto Mode, Downloads Watcher, Official GSP & WhatsApp Cloud API, WA Web QR)",
+  "version": "3.5.0",
+  "description": "GSTFlow Pro v3.5 (Made by Ankit Patel) — Executive Luxury India GST 2.0 PC Suite with Mobile Developer Remote Control Console",
   "main": "main.js",
   "author": "Ankit Patel",
   "license": "MIT",

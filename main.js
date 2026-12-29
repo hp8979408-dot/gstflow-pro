@@ -9,6 +9,7 @@ const gspService = require('./src/gspService');
 const waCloud = require('./src/whatsappCloud');
 const { DownloadsWatcher } = require('./src/downloadsWatcher');
 const { AutomationScheduler } = require('./src/scheduler');
+const { RemoteAdminServer } = require('./src/remoteAdmin');
 
 let mainWindow = null;
 let waWindow = null;
@@ -95,7 +96,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.4 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v3.5 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -168,7 +169,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.4 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v3.5 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -179,7 +180,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.4 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.5 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -364,6 +365,59 @@ ipcMain.handle('automation:testPipeline', async (_e, client) => {
   return { ok: true, files: [r2b.filePath, r3b.filePath, rch.filePath] };
 });
 
+const remoteAdmin = new RemoteAdminServer({
+  getAppSnapshot: () => {
+    const cfg = store.getConfig();
+    const clients = store.readJSON(store.files.clients(), []);
+    const rems = store.readJSON(store.files.reminders(), []);
+    const queue = store.getQueue();
+    const logs = store.getLogs();
+    const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
+    return {
+      version: 'v3.5.0',
+      appLocked: !!cfg.appLocked,
+      appLockMessage: cfg.appLockMessage || '',
+      remindersEnabled: !!cfg.remindersEnabled,
+      watchDownloads: !!cfg.watchDownloads,
+      clientsCount: clients.length,
+      activeReminders: rems.filter(r => r && !r.done).length,
+      pendingQueue: queue.filter(q => q && q.status === 'pending').length,
+      overdueCount,
+      logs: logs.slice(0, 40)
+    };
+  },
+  onControl: (action, body) => {
+    const cfg = store.getConfig();
+    if (action === 'lock' || action === 'unlock') {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('admin:lock', { locked: !!cfg.appLocked, message: cfg.appLockMessage });
+      }
+      sendToastNotification(action === 'lock' ? 'App Locked by Developer' : 'App Unlocked', cfg.appLockMessage || '', 'dashboard');
+    } else if (action === 'pause_automation' || action === 'resume_automation') {
+      refreshTrayMenu();
+      sendToastNotification('Automation Status Changed', action === 'pause_automation' ? 'Paused remotely by Developer.' : 'Resumed remotely by Developer.', 'automation');
+    } else if (action === 'check_now') {
+      watcher.scan(); scheduler.tick();
+    } else if (action === 'notify') {
+      sendToastNotification('Developer Alert (Ankit Patel)', String(body.message || 'Check GSTFlow Pro.'), 'dashboard');
+    } else if (action === 'quit') {
+      sendToastNotification('GSTFlow Pro Stopping', 'Closed remotely from Developer Mobile Console.');
+      setTimeout(() => { isQuitting = true; app.quit(); }, 400);
+    }
+  }
+});
+
+ipcMain.handle('admin:getInfo', async () => remoteAdmin.getInfo());
+ipcMain.handle('admin:setEnabled', async (_e, enabled) => remoteAdmin.setEnabled(enabled));
+ipcMain.handle('admin:regenPin', async () => remoteAdmin.regeneratePin());
+ipcMain.handle('admin:setLock', async (_e, { locked, message }) => {
+  store.saveConfig({ appLocked: !!locked, ...(message ? { appLockMessage: message } : {}) });
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('admin:lock', { locked: !!locked, message: store.getConfig().appLockMessage });
+  }
+  return remoteAdmin.getInfo();
+});
+
 app.whenReady().then(() => {
   const cfg = store.getConfig();
   applyLoginSetting(cfg.autoStart);
@@ -371,11 +425,12 @@ app.whenReady().then(() => {
   createTray();
   scheduler.start();
   watcher.start();
+  remoteAdmin.start();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow(false);
     else showMainWindow();
   });
 });
 
-app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); });
+app.on('before-quit', () => { isQuitting = true; scheduler.stop(); watcher.stop(); remoteAdmin.stop(); });
 app.on('window-all-closed', () => { if (isQuitting) app.quit(); });
