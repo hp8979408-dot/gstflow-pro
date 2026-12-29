@@ -1,0 +1,51 @@
+{
+  "name": "gstflow-pro",
+  "version": "3.0.0",
+  "description": "GSTFlow Pro v3.0 — Automated India GST 2.0 PC Suite (Per-Client GSTR-1 Reminders, GSTR-2B/3B/Challan Auto-Download & Client-Name Filing, Downloads Watcher, Official GSP & WhatsApp Cloud API, WA Web QR)",
+  "main": "main.js",
+  "author": "GSTFlow Pro",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:nsis": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "in.gstflow.pro",
+    "productName": "GSTFlow Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "app/**/*"
+    ],
+    "win": {
+      "icon": "app/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GSTFlow Pro",
+      "artifactName": "GSTFlow-Pro-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "GSTFlow-Pro-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
