@@ -92,7 +92,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v3.0 — Automated GST Desktop Suite',
+    title: 'GSTFlow Pro v3.1 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -165,7 +165,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v3.0 • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v3.1 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -176,7 +176,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.0', 'Automatic background alerts & tray watcher are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v3.1 — Made by Ankit Patel', 'Automatic background alerts & tray watcher are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));

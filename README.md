@@ -1,15 +1,17 @@
-# GSTFlow Pro v3.0 — Automated India GST 2.0 PC Suite
+# GSTFlow Pro v3.1 — Automated India GST 2.0 PC Suite
+
+> **Made by Ankit Patel**
 
 A complete offline-capable **Windows Desktop & Web Suite** for Indian GST compliance, CA practices, and traders — built with **Electron**, **System Tray Automation**, **Smart Downloads Watcher**, **Official GSP API connector**, and **Meta WhatsApp Business Cloud API + WhatsApp Web QR**.
 
 ## Download Windows EXE
-Grab the latest **`GSTFlow-Pro-Setup-3.0.0.exe`** (Installer) or **`GSTFlow-Pro-Portable-3.0.0.exe`** (No-install) from the [**Releases**](../../releases) tab!
+Grab the latest **`GSTFlow-Pro-Setup-3.1.0.exe`** (Installer) or **`GSTFlow-Pro-Portable-3.1.0.exe`** (No-install) from the [**Releases**](../../releases) tab!
 
 > **Note:** Unsigned builds may show Windows SmartScreen ("Windows protected your PC") on first launch — click **More info → Run anyway**.
 
 ## Key Features
 - **Per-Client Automation Hub** (`src/scheduler.js`):
-  - **Automatic GSTR-1 Reminders** on a **selected day of month or custom date + time** in **Hindi (हिन्दी), English, or Hinglish**.
+  - **Automatic GSTR-1 Reminders** on a **selected day of month or custom date + time** in **English or Hindi (हिन्दी)**.
   - **GSTR-2B Auto-Download & WhatsApp Send**: Fetches via official **GSP API** (when configured) OR auto-detects downloaded portal files via **Smart Downloads Watcher** (`src/downloadsWatcher.js`), saves under `Documents\GSTFlowPro\Clients\<ClientName>\gstr2b\`, and sends/queues for WhatsApp.
   - **GSTR-3B Auto-Download & Save by Client Name**: Saves as `<ClientName>_GSTR3B_<YYYY-MM>.json/.html` inside `Clients\<ClientName>\gstr3b\`.
   - **GST Challan (PMT-06) Auto-Download & Send**: Saves under `Clients\<ClientName>\challan\` and dispatches to opted-in clients.
