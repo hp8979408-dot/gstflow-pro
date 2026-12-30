@@ -6,7 +6,7 @@ A complete offline-capable **Windows Desktop & Mobile Cloud Admin Suite** for In
 
 ## Live Mobile Developer Console (Works on Wi-Fi, 4G & 5G — Zero Setup!)
 - **Live Web App (PWA):** https://gstflow-admin-hub-926254607223.asia-southeast1.run.app
-- **Android APK:** `GSTFlow-Admin-4.2.0.apk` (auto-connects to the live URL by default — zero server URL or tunnel setup!)
+- **Android APK:** `GSTFlow-Admin-4.2.1.apk` (auto-connects to the live URL by default — zero server URL or tunnel setup!)
 
 From your phone you can:
 - View every connected Windows PC's **active OS username**, **operator name**, **active company name & GSTIN**, online status, and pending queues.
@@ -14,7 +14,7 @@ From your phone you can:
 - **Remotely log out the active PC user** (`Logout PC User`), lock/unlock the screen, pause/resume automation, send popup alerts, trigger checks, or close the PC app remotely.
 
 ## Download Windows EXE & Android APK
-Grab the latest **`GSTFlow-Pro-Setup-4.2.0.exe`**, **`GSTFlow-Pro-Portable-4.2.0.exe`**, and **`GSTFlow-Admin-4.2.0.apk`** from the [**Releases**](../../releases) tab!
+Grab the latest **`GSTFlow-Pro-Setup-4.2.1.exe`**, **`GSTFlow-Pro-Portable-4.2.1.exe`**, and **`GSTFlow-Admin-4.2.1.apk`** from the [**Releases**](../../releases) tab!
 
 > **Note:** Unsigned builds may show Windows SmartScreen ("Windows protected your PC") or Android "Install unknown apps" prompts on first install. On Windows click **More info → Run anyway**. On Android, use the **Chrome** button inside the APK (or open the live URL directly in Chrome) for Google Sign-In, since Google OAuth requires a full browser window.
 

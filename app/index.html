@@ -752,7 +752,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v4.2.0 — Liquid Glass GST 2.0 Suite</span>
+        <span>GSTFlow Pro v4.2.1 — Liquid Glass GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -1590,24 +1590,32 @@
       if (!pill) {
         pill = document.createElement('div');
         pill.id = 'nav-liquid-pill';
+        pill.style.margin = '0';
         nav.insertBefore(pill, nav.firstChild);
       }
-      const active = nav.querySelector('.nav-item.is-active');
-      if (!active) { pill.style.opacity = '0'; return; }
-      const targetTop = active.offsetTop;
-      const targetH = active.offsetHeight;
-      if (this._lastPillTop !== undefined && this._lastPillTop !== targetTop) {
-        pill.style.transition = 'none';
-        pill.style.transform = `translateY(${this._lastPillTop}px)`;
+      const place = () => {
+        const active = nav.querySelector('.nav-item.is-active');
+        if (!active) { pill.style.opacity = '0'; return; }
+        const nr = nav.getBoundingClientRect();
+        const ar = active.getBoundingClientRect();
+        const targetTop = Math.round(ar.top - nr.top + nav.scrollTop);
+        const targetH = Math.round(Math.min(44, Math.max(30, ar.height || 34)));
+        if (this._lastPillTop !== undefined && this._lastPillTop !== targetTop) {
+          pill.style.transition = 'none';
+          pill.style.transform = `translateY(${this._lastPillTop}px)`;
+          pill.style.opacity = '1';
+          pill.style.height = targetH + 'px';
+          pill.offsetHeight;
+          pill.style.transition = '';
+        }
         pill.style.opacity = '1';
         pill.style.height = targetH + 'px';
-        pill.offsetHeight; // force reflow so spring glides smoothly
-        pill.style.transition = '';
-      }
-      pill.style.opacity = '1';
-      pill.style.height = targetH + 'px';
-      pill.style.transform = `translateY(${targetTop}px)`;
-      this._lastPillTop = targetTop;
+        pill.style.transform = `translateY(${targetTop}px)`;
+        this._lastPillTop = targetTop;
+      };
+      requestAnimationFrame(() => requestAnimationFrame(place));
+      clearTimeout(this._pillFixTm);
+      this._pillFixTm = setTimeout(place, 180);
     },
     animateCounters() {
       const els = document.querySelectorAll('[data-countup]');
@@ -4514,7 +4522,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.2.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.2.1 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4585,7 +4593,7 @@
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
                 <div>
-                  <div class="font-bold text-sm">GSTFlow Pro v4.2.0 — Liquid Glass Edition</div>
+                  <div class="font-bold text-sm">GSTFlow Pro v4.2.1 — Liquid Glass Edition</div>
                   <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
                 </div>
               </div>
@@ -4763,7 +4771,7 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'4.2.0',
+        name:'gstflow-pro', version:'4.2.1',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },

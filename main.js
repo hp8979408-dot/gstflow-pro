@@ -376,7 +376,7 @@ const remoteAdmin = new RemoteAdminServer({
     const logs = store.getLogs();
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
     return {
-      version: 'v4.2.0',
+      version: 'v4.2.1',
       appLocked: !!cfg.appLocked,
       appLockMessage: cfg.appLockMessage || '',
       remindersEnabled: !!cfg.remindersEnabled,
