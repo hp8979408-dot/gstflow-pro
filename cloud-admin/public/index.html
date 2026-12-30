@@ -9,14 +9,14 @@
   <link rel="icon" type="image/png" href="/icon.png" />
   <style>
     :root {
-      --bg: #050a14;
-      --bg-elev: #0b1324;
-      --card: #0f1a31;
-      --card-2: #12203b;
+      --bg: #03090e;
+      --bg-elev: rgba(6, 20, 26, 0.85);
+      --card: rgba(7, 22, 28, 0.72);
+      --card-2: rgba(10, 36, 40, 0.78);
       --border: rgba(148, 163, 184, 0.16);
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --blue: #3b82f6;
+      --gold: #4ade80;
+      --gold-soft: rgba(74, 222, 128, 0.16);
+      --blue: #22d3ee;
       --emerald: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
@@ -28,8 +28,8 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(600px 320px at 90% -10%, rgba(212, 175, 55, 0.14), transparent 65%),
-        radial-gradient(620px 360px at -10% 0%, rgba(59, 130, 246, 0.18), transparent 65%),
+        radial-gradient(600px 320px at 90% -10%, rgba(74, 222, 128, 0.24), transparent 65%),
+        radial-gradient(620px 360px at -10% 0%, rgba(34, 211, 238, 0.22), transparent 65%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -46,8 +46,8 @@
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
       width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(135deg, #1d4ed8, #0f172a 70%, #b48a1e);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(145deg, #041a1d, #06302a 70%, #10b981);
+      border: 1px solid rgba(74, 222, 128, 0.58);
       display: grid; place-items: center;
       box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
     }
@@ -91,7 +91,7 @@
     }
     .tab-btn.active {
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(212, 175, 55, 0.16));
-      color: #fff; border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #fff; border: 1px solid rgba(74, 222, 128, 0.42);
     }
     .pc-card {
       background: linear-gradient(160deg, var(--card), #0b1426);
@@ -131,7 +131,7 @@
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: rgba(96, 165, 250, 0.45); }
-    .btn-gold { background: linear-gradient(135deg, #b8911d, #8d6d12); border-color: rgba(212, 175, 55, 0.55); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #10b981, #06b6d4); border-color: rgba(212, 175, 55, 0.55); color: #fff; }
     .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
     .btn-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .btn-danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
@@ -178,7 +178,7 @@
     @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
     .modal {
       width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
-      background: #0d172c; border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #0d172c; border: 1px solid rgba(74, 222, 128, 0.42);
       border-radius: 20px; padding: 18px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
@@ -204,6 +204,21 @@
     }
     .footer-tag strong { color: var(--gold); }
     .hidden { display: none !important; }
+
+    @keyframes auroraMob {
+      0%, 100% { transform: translate(-6%, -4%) rotate(-8deg) scale(1); }
+      50% { transform: translate(6%, 5%) rotate(4deg) scale(1.1); }
+    }
+    body::before {
+      content: ""; position: fixed; inset: -18vmax; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(74, 222, 128, 0.24), transparent 52%),
+        radial-gradient(ellipse at 80% 70%, rgba(34, 211, 238, 0.22), transparent 54%);
+      filter: blur(70px);
+      animation: auroraMob 16s ease-in-out infinite;
+    }
+    .hero-card, .pc-card, .kpi { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .btn-gold { color: #02140e !important; border-color: rgba(74, 222, 128, 0.55) !important; }
   </style>
 </head>
 <body>
@@ -211,8 +226,8 @@
     <div class="brand">
       <div class="logo">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <path d="m9 12 2 2 4-4" stroke="#d4af37"/>
+          <path d="M12 2.5l7.5 3.2v5.6c0 4.6-3.1 7.9-7.5 9.6-4.4-1.7-7.5-5-7.5-9.6V5.7L12 2.5z" stroke="#22d3ee" stroke-width="1.5" fill="rgba(16,185,129,0.18)"/>
+          <path d="M8.5 9.2l3.4 2.8-3.4 2.8M12.8 9.2l3.4 2.8-3.4 2.8" stroke="#a7f3d0" stroke-width="2.1"/>
         </svg>
       </div>
       <div>
@@ -309,7 +324,7 @@
       </div>
     </section>
 
-    <div class="footer-tag">GSTFlow Pro v4.0.0 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
+    <div class="footer-tag">GSTFlow Pro v4.1.0 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
   </main>
 
   <!-- Remote PC Settings Modal -->
@@ -506,7 +521,7 @@
           <div class="empty">
             <div style="font-size:15px;font-weight:800;color:#f1f5f9;margin-bottom:6px;">No Windows PC Linked Yet</div>
             <div style="font-size:12.5px;line-height:1.5;">
-              Install <strong>GSTFlow Pro v4.0.0</strong> on your PC and click <strong>Sign in with Google</strong> once inside Settings → Cloud Hub. It will appear here automatically over Wi-Fi, 4G, or 5G.
+              Install <strong>GSTFlow Pro v4.1.0</strong> on your PC and click <strong>Sign in with Google</strong> once inside Settings → Cloud Hub. It will appear here automatically over Wi-Fi, 4G, or 5G.
             </div>
           </div>`;
         return;
@@ -534,7 +549,7 @@
                   ${esc(s.osUsername || 'Unknown User')}
                   ${lockTag}
                 </h3>
-                <div class="pc-meta">${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '4.0.0')} • Seen ${esc(timeAgo(s.lastSeenAt))}</div>
+                <div class="pc-meta">${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '4.1.0')} • Seen ${esc(timeAgo(s.lastSeenAt))}</div>
               </div>
               ${badge}
             </div>

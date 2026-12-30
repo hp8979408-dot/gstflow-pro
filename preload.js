@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gstDesktop', {
   isElectron: true,
-  version: '4.0.0',
+  version: '4.1.0',
   platform: process.platform,
   // Document vault
   saveClientDoc: (payload) => ipcRenderer.invoke('doc:save', payload),

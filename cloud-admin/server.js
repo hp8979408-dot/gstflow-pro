@@ -102,12 +102,12 @@ app.get('/api/config', (_req, res) => {
       firestoreDatabaseId: firebaseConfig.firestoreDatabaseId
     },
     adminEmailsConfigured: Boolean(ADMIN_EMAIL),
-    version: '4.0.0'
+    version: '4.1.0'
   });
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'gstflow-admin-hub', version: '4.0.0', author: 'Ankit Patel', time: new Date().toISOString() });
+  res.json({ ok: true, service: 'gstflow-admin-hub', version: '4.1.0', author: 'Ankit Patel', time: new Date().toISOString() });
 });
 
 app.get('/api/me', requireAuth, (req, res) => {
@@ -207,7 +207,7 @@ app.post('/api/pc/heartbeat', requireAuth, async (req, res) => {
       activeCompanyName: cleanStr(b.activeCompanyName || b.businessName || existing?.activeCompanyName || 'No Company Selected', 160),
       activeCompanyGstin: cleanStr(b.activeCompanyGstin || b.gstin || existing?.activeCompanyGstin || '', 20).toUpperCase(),
       activeTab: cleanStr(b.activeTab || existing?.activeTab || 'dashboard', 48),
-      appVersion: cleanStr(b.appVersion || '4.0.0', 24),
+      appVersion: cleanStr(b.appVersion || '4.1.0', 24),
       platform: cleanStr(b.platform || 'win32', 24),
       sessionStatus: 'active',
       online: true,

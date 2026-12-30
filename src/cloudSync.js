@@ -90,7 +90,7 @@ class CloudSyncManager {
       osUsername: getSafeOsUsername(),
       hostname: os.hostname(),
       platform: process.platform,
-      appVersion: '4.0.0',
+      appVersion: '4.1.0',
       ...base
     };
   }

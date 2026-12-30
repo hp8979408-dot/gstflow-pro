@@ -44,19 +44,19 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         try {
-            getWindow().setStatusBarColor(Color.parseColor("#0a101d"));
-            getWindow().setNavigationBarColor(Color.parseColor("#070b14"));
+            getWindow().setStatusBarColor(Color.parseColor("#041317"));
+            getWindow().setNavigationBarColor(Color.parseColor("#03090e"));
         } catch (Exception ignored) {}
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#070b14"));
+        root.setBackgroundColor(Color.parseColor("#03090e"));
 
         // Executive Top Bar
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setBackgroundColor(Color.parseColor("#0a101d"));
+        topBar.setBackgroundColor(Color.parseColor("#041317"));
         int padH = dp(12), padV = dp(10);
         topBar.setPadding(padH, padV, padH, padV);
 
@@ -66,19 +66,19 @@ public class MainActivity extends Activity {
         titleWrap.setLayoutParams(twLp);
 
         TextView title = new TextView(this);
-        title.setText("GSTFlow Admin v4.0");
+        title.setText("GSTFlow Admin v4.1");
         title.setTextColor(Color.parseColor("#f1f5f9"));
         title.setTextSize(14.5f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
 
         subtitleView = new TextView(this);
         subtitleView.setText("Made by Ankit Patel • Auto-Connected");
-        subtitleView.setTextColor(Color.parseColor("#d4af37"));
+        subtitleView.setTextColor(Color.parseColor("#4ade80"));
         subtitleView.setTextSize(10.5f);
         titleWrap.addView(title);
         titleWrap.addView(subtitleView);
 
-        Button btnChrome = makeBarButton("Chrome", "#b8911d");
+        Button btnChrome = makeBarButton("Chrome", "#059669");
         btnChrome.setOnClickListener(v -> openExternalBrowser(getActiveUrl()));
 
         Button btnServer = makeBarButton("Server", "#1e3a8a");
@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        webView.setBackgroundColor(Color.parseColor("#070b14"));
+        webView.setBackgroundColor(Color.parseColor("#03090e"));
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);

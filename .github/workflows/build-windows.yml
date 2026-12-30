@@ -51,7 +51,7 @@ jobs:
       - name: Build & Sign GSTFlow Admin Android APK
         run: |
           chmod +x android-admin/build-apk.sh
-          bash android-admin/build-apk.sh dist/GSTFlow-Admin-4.0.0.apk
+          bash android-admin/build-apk.sh dist/GSTFlow-Admin-4.1.0.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
