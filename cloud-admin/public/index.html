@@ -219,6 +219,34 @@
     }
     .hero-card, .pc-card, .kpi { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
     .btn-gold { color: #02140e !important; border-color: rgba(74, 222, 128, 0.55) !important; }
+
+    .header {
+      margin: 10px 10px 0 10px !important;
+      top: 10px !important;
+      border-radius: 20px !important;
+      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02)), rgba(6, 20, 26, 0.56) !important;
+      backdrop-filter: blur(26px) saturate(210%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(210%) !important;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.30), 0 14px 36px -14px rgba(0,0,0,0.65) !important;
+    }
+    .hero-card, .pc-card, .kpi {
+      background: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 45%, rgba(34,211,238,0.05) 100%), rgba(6, 22, 28, 0.56) !important;
+      backdrop-filter: blur(26px) saturate(210%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(210%) !important;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(74,222,128,0.18), 0 20px 50px -20px rgba(0,0,0,0.7) !important;
+    }
+    .btn-google {
+      background: linear-gradient(180deg, #ffffff 0%, #e6fffa 100%) !important;
+      box-shadow: inset 0 2px 0 #fff, 0 10px 26px -6px rgba(74, 222, 128, 0.45) !important;
+    }
+    body::after {
+      content: ""; position: fixed; width: 70vmax; height: 70vmax; right: -25vmax; bottom: -25vmax; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.30), rgba(34, 211, 238, 0.16) 45%, transparent 72%);
+      filter: blur(65px);
+      animation: auroraMob 12s ease-in-out infinite reverse;
+    }
   </style>
 </head>
 <body>
@@ -324,7 +352,7 @@
       </div>
     </section>
 
-    <div class="footer-tag">GSTFlow Pro v4.1.0 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
+    <div class="footer-tag">GSTFlow Pro v4.2.0 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
   </main>
 
   <!-- Remote PC Settings Modal -->
@@ -521,7 +549,7 @@
           <div class="empty">
             <div style="font-size:15px;font-weight:800;color:#f1f5f9;margin-bottom:6px;">No Windows PC Linked Yet</div>
             <div style="font-size:12.5px;line-height:1.5;">
-              Install <strong>GSTFlow Pro v4.1.0</strong> on your PC and click <strong>Sign in with Google</strong> once inside Settings → Cloud Hub. It will appear here automatically over Wi-Fi, 4G, or 5G.
+              Install <strong>GSTFlow Pro v4.2.0</strong> on your PC and click <strong>Sign in with Google</strong> once inside Settings → Cloud Hub. It will appear here automatically over Wi-Fi, 4G, or 5G.
             </div>
           </div>`;
         return;
@@ -549,7 +577,7 @@
                   ${esc(s.osUsername || 'Unknown User')}
                   ${lockTag}
                 </h3>
-                <div class="pc-meta">${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '4.1.0')} • Seen ${esc(timeAgo(s.lastSeenAt))}</div>
+                <div class="pc-meta">${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '4.2.0')} • Seen ${esc(timeAgo(s.lastSeenAt))}</div>
               </div>
               ${badge}
             </div>

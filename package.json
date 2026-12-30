@@ -1,7 +1,7 @@
 {
   "name": "gstflow-pro",
-  "version": "4.1.0",
-  "description": "GSTFlow Pro v4.1 (Made by Ankit Patel) — Aurora Motion India GST 2.0 PC Suite with Default-Connected Mobile Developer Console & Remote Logout",
+  "version": "4.2.0",
+  "description": "GSTFlow Pro v4.2 (Made by Ankit Patel) — Liquid Glass India GST 2.0 PC Suite with Default-Connected Mobile Developer Console & Remote Logout",
   "main": "main.js",
   "author": "Ankit Patel",
   "license": "MIT",
