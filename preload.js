@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('gstDesktop', {
   isElectron: true,
-  version: '4.2.1',
+  version: '4.3.0',
   platform: process.platform,
   // Document vault
   saveClientDoc: (payload) => ipcRenderer.invoke('doc:save', payload),
@@ -13,8 +13,12 @@ contextBridge.exposeInMainWorld('gstDesktop', {
   getVaultPath: () => ipcRenderer.invoke('vault:path'),
   // Windows & Notifications
   openWhatsApp: (url) => ipcRenderer.invoke('wa:open', url),
-  openGSTPortal: () => ipcRenderer.invoke('gst:openPortal'),
+  openGSTPortal: (opts) => ipcRenderer.invoke('gst:openPortal', opts),
   openTrackPortal: (gstin) => ipcRenderer.invoke('gst:openTrackPortal', gstin),
+  savePortalCred: (payload) => ipcRenderer.invoke('portal:saveCred', payload),
+  listPortalCreds: () => ipcRenderer.invoke('portal:listCreds'),
+  deletePortalCred: (clientId) => ipcRenderer.invoke('portal:deleteCred', clientId),
+  onPortalVerified: (cb) => ipcRenderer.on('portal:verified', (_e, info) => cb(info)),
   notify: (title, body, nav) => ipcRenderer.invoke('notify', { title, body, nav }),
   // Sync & Config
   syncReminders: (list) => ipcRenderer.invoke('reminders:sync', list),

@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         titleWrap.setLayoutParams(twLp);
 
         TextView title = new TextView(this);
-        title.setText("GSTFlow Admin v4.2");
+        title.setText("GSTFlow Admin v4.3");
         title.setTextColor(Color.parseColor("#f1f5f9"));
         title.setTextSize(14.5f);
         title.setTypeface(Typeface.DEFAULT_BOLD);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23041418%27 stroke=%27%234ade80%27 stroke-width=%272%27/%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%276%27 fill=%27%2306302a%27 stroke=%27%2322d3ee%27 stroke-width=%271.5%27/%3E%3Cpath d=%27M11 11.5l5 4.5-5 4.5M17.5 11.5l5 4.5-5 4.5%27 stroke=%27%23a7f3d0%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
-  <title>GSTFlow Pro v4.2 — Liquid Glass GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v4.3 — Liquid Glass GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -424,7 +424,7 @@
       box-shadow: 0 0 10px #4ade80;
     }
 
-    /* ============ TRUE LIQUID GLASS DISPLAY ENGINE (v4.2) ============ */
+    /* ============ TRUE LIQUID GLASS DISPLAY ENGINE (v4.3) ============ */
     @keyframes liquidWaveA {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
@@ -686,7 +686,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v4.2 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v4.3 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -699,7 +699,7 @@
         <div class="text-[11px] text-[var(--muted-foreground)] truncate hidden" id="sidebar-pc-user"></div>
         <div class="mt-2 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Liquid Glass v4.2</div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Liquid Glass v4.3</div>
             <div class="text-xs font-bold truncate" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
           </div>
           <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 16%, transparent);color:var(--chart-4, var(--warning))">
@@ -752,7 +752,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v4.2.1 — Liquid Glass GST 2.0 Suite</span>
+        <span>GSTFlow Pro v4.3.0 — Liquid Glass GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -1433,7 +1433,7 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v4.2';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v4.3';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
@@ -1445,6 +1445,14 @@
           this.state.filingStatus = map || {};
           this.save(false);
           if (this.tab === 'filing' || this.tab === 'dashboard') this.render();
+        });
+        if (window.gstDesktop.listPortalCreds) window.gstDesktop.listPortalCreds().then((m) => {
+          this.portalCreds = m || {};
+          if (this.tab === 'automation' || this.tab === 'clients') this.render();
+        });
+        if (window.gstDesktop.onPortalVerified) window.gstDesktop.onPortalVerified((info) => {
+          toast(`Portal Verified ${info.clientName}: ${info.filedCount} Filed, ${info.pendingCount} Pending!`, info.pendingCount ? 'warning' : 'success');
+          if (this.tab === 'filing' || this.tab === 'dashboard' || this.tab === 'automation') this.render();
         });
         if (window.gstDesktop.onNavigate) window.gstDesktop.onNavigate((tab) => { if (tab) this.navigate(tab); });
         if (window.gstDesktop.onFileAutoFiled) window.gstDesktop.onFileAutoFiled((info) => {
@@ -1862,7 +1870,7 @@
             <div class="xl:col-span-6 space-y-3.5 min-w-0">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold" style="background:var(--neon-soft);border:1px solid rgba(74,222,128,0.34);color:var(--success)">
                 <span class="sys-dot"></span>
-                <span>GST 2.0 Liquid Glass v4.2 • Made by Ankit Patel</span>
+                <span>GST 2.0 Liquid Glass v4.3 • Made by Ankit Patel</span>
               </div>
               <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.12] aurora-text">The filings run themselves.</h2>
               <p class="text-xs sm:text-[13px] text-[var(--muted-foreground)] leading-relaxed">${greet}, <strong class="text-[var(--foreground)]">${esc(this.state.profile.bizName)}</strong> • Period: <strong class="text-[var(--foreground)]">${monthLabel(this.state.period)}</strong> • GSTIN: <span class="font-mono text-[var(--link)]">${esc(this.state.profile.gstin)}</span></p>
@@ -3261,6 +3269,7 @@
                     <div class="mt-1">📱 +91 ${esc(sel.mobile||'-')} • ${esc(sel.email||'-')} • <strong>${esc(sel.scheme)}</strong></div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
+                    <button onclick="app.openClientPortal('${sel.id}','login')" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Open Portal (Auto-Fill)</button>
                     <button onclick="app.openClientWA('${sel.id}')" class="px-3 py-1.5 rounded bg-[var(--success)] text-white font-medium">WhatsApp Chat</button>
                     <button onclick="app.openClientModal('${sel.id}')" class="px-3 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Edit</button>
                     <button onclick="app.printPartyReport('${sel.id}')" class="px-3 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Party Report PDF</button>
@@ -3325,6 +3334,17 @@
             <label class="flex items-center gap-2 pt-5"><input type="checkbox" name="waOptIn" ${c.waOptIn?'checked':''}/> WhatsApp Opt-in Consent Received</label>
           </div>
           <label class="block space-y-1"><span class="text-[var(--muted-foreground)]">Notes</span><input name="notes" value="${esc(c.notes||'')}" class="w-full h-8 px-2.5 rounded bg-[var(--background)] border border-[var(--border)]"/></label>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="font-semibold text-[11px] flex items-center justify-between gap-2">
+              <span class="text-[var(--success)]">Optional: GST Portal Login (Encrypted Locally on PC)</span>
+              <span class="text-[10px] text-[var(--muted-foreground)]">Never synced to cloud</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="space-y-1"><span class="text-[var(--muted-foreground)]">GST Portal Username</span><input name="portalUser" value="${esc((this.portalCreds||{})[c.id]?.username||'')}" autocomplete="off" placeholder="e.g. client_gst_user" class="w-full h-8 px-2.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono"/></label>
+              <label class="space-y-1"><span class="text-[var(--muted-foreground)]">GST Portal Password</span><input type="password" name="portalPass" autocomplete="new-password" placeholder="${(this.portalCreds||{})[c.id]?.hasPassword?'Saved — leave blank to keep':'Enter password'}" class="w-full h-8 px-2.5 rounded bg-[var(--card)] border border-[var(--border)]"/></label>
+            </div>
+            <div class="text-[10.5px] text-[var(--muted-foreground)]">Stored encrypted via Windows DPAPI. Auto-fills when you open GST Portal for this client — you solve CAPTCHA &amp; click Login.</div>
+          </div>
           <div class="flex justify-between pt-2">
             ${id ? `<button type="button" onclick="app.state.clients=app.state.clients.filter(x=>x.id!=='${id}');app.save();app.closeModal();app.render();" class="px-3 py-1.5 rounded text-[var(--error)]">Delete Party</button>` : '<span></span>'}
             <div class="flex gap-2"><button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded border border-[var(--border)]">Cancel</button><button type="submit" class="px-4 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Save Party</button></div>
@@ -3343,6 +3363,13 @@
       };
       if (isEdit) { const i = this.state.clients.findIndex(x=>x.id===id); if(i>=0) this.state.clients[i]=obj; }
       else { this.state.clients.unshift(obj); this.selectedClientId = id; }
+      const pu = String(fd.get('portalUser')||'').trim();
+      const pp = String(fd.get('portalPass')||'');
+      if (window.gstDesktop?.savePortalCred && (pu || pp)) {
+        window.gstDesktop.savePortalCred({ clientId: id, username: pu, password: pp ? pp : '__KEEP__' }).then(r => {
+          if (r?.creds) this.portalCreds = r.creds;
+        });
+      }
       this.save(); this.closeModal(); this.render(); toast('Party Master updated', 'success');
     },
     toggleWAOptIn(id) {
@@ -3834,6 +3861,7 @@
               ${[['ALL','All Clients'],['OVERDUE','Overdue Only'],['MONTHLY','Monthly'],['QRMP','QRMP']].map(([k,l]) => `<button onclick="app.filingFilter='${k}';app.renderFilingStatus(document.getElementById('main-view'))" class="px-2.5 py-1 rounded-full border ${this.filingFilter===k?'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent':'bg-[var(--background)] border-[var(--border)]'}">${l}</button>`).join('')}
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="app.openClientPortal(app.selectedClientId || (app.state.clients[0]?.id||''), 'returns')" class="h-8 px-3 rounded bg-[var(--success)] text-[#02140e] font-bold hover:opacity-90">Verify on Portal (Free)</button>
               <button onclick="app.syncAllFilingGSP()" class="h-8 px-3 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Check via GSP API</button>
               <button onclick="app.exportFilingStatusCSV()" class="h-8 px-3 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Export Report CSV</button>
             </div>
@@ -3874,7 +3902,7 @@
                     </div>
                   </td>`).join('')}
                   <td class="p-2.5 text-right whitespace-nowrap">
-                    <button onclick="app.verifyClientOnPortal('${esc(c.gstin||'')}')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]" title="Copies GSTIN & opens official Search Taxpayer portal">Portal ↗</button>
+                    <button onclick="app.openClientPortal('${c.id}','returns')" class="px-2.5 py-1 rounded border border-[var(--success)]/40 bg-[var(--success)]/10 text-[var(--success)] hover:bg-[var(--success)]/20 text-[11px] font-semibold" title="Opens GST Portal with Auto-Fill & 1-click Verify Filed/Pending for this client">Portal ↗</button>
                   </td>
                 </tr>`).join('') || `<tr><td colspan="14" class="p-8 text-center text-[var(--muted-foreground)]">No clients match this filter.</td></tr>`}
               </tbody>
@@ -4016,6 +4044,64 @@
             </div>
           </div>
 
+          <!-- Flagship Free Auto-Portal Assistant (Zero-API • ₹0) -->
+          ${(() => {
+            const pcId = this.portalSelectedClientId || this.state.clients[0]?.id || '';
+            const pc = this.state.clients.find(x => x.id === pcId) || this.state.clients[0];
+            const cred = (this.portalCreds || {})[pc?.id || ''] || {};
+            return `<div class="aurora-hero rounded-2xl p-4 sm:p-5 space-y-3.5 overflow-hidden">
+              <div class="liquid-glare"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.12em] font-bold text-[var(--success)]"><span class="sys-dot"></span><span>100% Free • Zero API • Encrypted Locally</span></div>
+                  <h2 class="text-sm sm:text-base font-extrabold mt-0.5">Direct GST Portal Auto-Assistant (ID/Pass Fill, Verify &amp; Auto-Save)</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--success)]/45 bg-[var(--success)]/15 text-[var(--success)]">${cred.username || cred.hasPassword ? 'ID/Pass Saved ✓' : 'Select Client'}</span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 relative z-10">
+                <div class="lg:col-span-5 space-y-2">
+                  <label class="block space-y-1">
+                    <span class="text-[var(--muted-foreground)] font-semibold">1. Select Client</span>
+                    <select onchange="app.portalSelectedClientId=this.value;app.renderAutomation(document.getElementById('main-view'))" class="w-full h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">
+                      ${this.state.clients.map(cl => {
+                        const hasC = !!(this.portalCreds||{})[cl.id]?.username || !!(this.portalCreds||{})[cl.id]?.hasPassword;
+                        return `<option value="${cl.id}" ${pc?.id===cl.id?'selected':''}>${hasC?'[ID Saved] ':''}${esc(cl.name)} (${esc(cl.gstin||'Unreg')})</option>`;
+                      }).join('')}
+                    </select>
+                  </label>
+                  <form onsubmit="app.savePortalCredFromHub(event,'${pc?.id||''}')" class="grid grid-cols-2 gap-2">
+                    <input name="username" value="${esc(cred.username||'')}" placeholder="GST Portal Username" autocomplete="off" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono"/>
+                    <input type="password" name="password" placeholder="${cred.hasPassword?'Saved (leave blank to keep)':'GST Portal Password'}" autocomplete="new-password" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"/>
+                    <button type="submit" class="h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Save ID/Pass (Encrypted)</button>
+                    <button type="button" onclick="app.deletePortalCredFromHub('${pc?.id||''}')" class="h-8 rounded-lg border border-[var(--error)]/40 text-[var(--error)] hover:bg-[var(--error)]/10 font-medium">Clear Saved Login</button>
+                  </form>
+                </div>
+                <div class="lg:col-span-7 space-y-2.5">
+                  <div class="text-[var(--muted-foreground)] font-semibold">2. Open Official GST Portal (Auto-Save + Floating Toolbar Active)</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" onclick="app.openClientPortal('${pc?.id||''}','login')" class="p-2.5 rounded-xl bg-[var(--success)] text-[#02140e] font-bold text-left hover:opacity-90">
+                      <div>Login + Auto-Fill</div><div class="text-[10px] opacity-80 font-medium mt-0.5">You solve CAPTCHA</div>
+                    </button>
+                    <button type="button" onclick="app.openClientPortal('${pc?.id||''}','returns')" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold text-left">
+                      <div>Returns &amp; 2B/3B</div><div class="text-[10px] text-[var(--muted-foreground)] font-normal mt-0.5">Verify Filed/Pending</div>
+                    </button>
+                    <button type="button" onclick="app.openClientPortal('${pc?.id||''}','challan')" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold text-left">
+                      <div>Challan History</div><div class="text-[10px] text-[var(--muted-foreground)] font-normal mt-0.5">Auto-Save PMT-06</div>
+                    </button>
+                    <button type="button" onclick="app.openClientPortal('${pc?.id||''}','track')" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-semibold text-left">
+                      <div>Track Return</div><div class="text-[10px] text-[var(--muted-foreground)] font-normal mt-0.5">Check Status</div>
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-x-5 gap-y-1.5 pt-1 text-[11px]">
+                    <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" id="cfg-free-autowa" checked onchange="app.saveFreeToggle('freeAutoOpenWA',this.checked)"/> Auto-open WhatsApp chat after downloading 2B / 3B / Challan</label>
+                    <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" id="cfg-free-remind" checked onchange="app.saveFreeToggle('freeAutoRemindUnfiled',this.checked)"/> Auto-queue WA reminder if verified return is Pending</label>
+                  </div>
+                  <div class="text-[10.5px] text-[var(--muted-foreground)]">Every downloaded <strong>GSTR-1, GSTR-2B, GSTR-3B &amp; Challan</strong> is automatically renamed &amp; saved to <code>Documents\GSTFlowPro\Clients\&lt;ClientName&gt;\&lt;Type&gt;\</code>. Portal ID/Pass stays encrypted locally on this PC only.</div>
+                </div>
+              </div>
+            </div>`;
+          })()}
+
           <!-- Per-Client Automatic Schedule Table -->
           <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4139,6 +4225,11 @@
       const gs = document.getElementById('auto-gsp-status'), wa = document.getElementById('auto-wa-status');
       const urlInp = document.getElementById('cfg-gsp-url');
       if (urlInp && st.config.gspBaseUrl) urlInp.value = st.config.gspBaseUrl;
+      const fw = document.getElementById('cfg-free-autowa');
+      if (fw && st.config) fw.checked = st.config.freeAutoOpenWA !== false;
+      const fr = document.getElementById('cfg-free-remind');
+      if (fr && st.config) fr.checked = st.config.freeAutoRemindUnfiled !== false;
+      if (window.gstDesktop?.listPortalCreds) this.portalCreds = await window.gstDesktop.listPortalCreds();
       if (ws) { ws.textContent = st.config.watchDownloads ? 'Active (Polling 4s)' : 'Paused'; ws.className = `text-sm font-bold mt-1 ${st.config.watchDownloads?'text-[var(--success)]':'text-[var(--warning)]'}`; }
       if (wd) wd.textContent = st.watchDir;
       if (gs) { gs.textContent = st.secrets.gspConfigured ? `Connected (${st.secrets.gspClientIdMasked})` : 'Not Configured (Watcher Mode)'; gs.className = `text-sm font-bold mt-1 ${st.secrets.gspConfigured?'text-[var(--success)]':'text-[var(--muted-foreground)]'}`; }
@@ -4209,8 +4300,48 @@
       else toast('Available inside Windows EXE desktop app', 'info');
     },
     openAssistedPortal() {
-      if (window.gstDesktop?.openGSTPortal) window.gstDesktop.openGSTPortal();
-      else window.open('https://services.gst.gov.in/services/login', '_blank', 'noopener');
+      this.openClientPortal(this.portalSelectedClientId || this.state.clients[0]?.id || '', 'login');
+    },
+    openClientPortal(clientId, targetPage='login') {
+      this.portalSelectedClientId = clientId || this.state.clients[0]?.id || '';
+      if (window.gstDesktop?.openGSTPortal) {
+        window.gstDesktop.openGSTPortal({ clientId: this.portalSelectedClientId, targetPage, autoFill: true });
+        toast('Opened GST Portal with floating toolbar (Auto-Fill & Auto-Save active)!', 'info');
+      } else {
+        const urls = {
+          login: 'https://services.gst.gov.in/services/login',
+          returns: 'https://return.gst.gov.in/returns/auth/dashboard',
+          challan: 'https://payment.gst.gov.in/payment/auth/challanhistory',
+          track: 'https://services.gst.gov.in/services/auth/trackreturn'
+        };
+        window.open(urls[targetPage] || urls.login, '_blank', 'noopener');
+        toast('Install Windows EXE v4.3 for auto-fill, auto-save to client folder & WhatsApp launch.', 'info');
+      }
+    },
+    async savePortalCredFromHub(e, clientId) {
+      e.preventDefault();
+      if (!clientId) return toast('Select a client first', 'warning');
+      if (!window.gstDesktop?.savePortalCred) return toast('Encrypted local portal vault runs inside the Windows EXE v4.3.', 'info');
+      const fd = new FormData(e.target);
+      const username = String(fd.get('username')||'').trim();
+      const passRaw = String(fd.get('password')||'');
+      const res = await window.gstDesktop.savePortalCred({ clientId, username, password: passRaw ? passRaw : '__KEEP__' });
+      if (res?.creds) this.portalCreds = res.creds;
+      toast('GST Portal ID & Password encrypted & saved locally on this PC!', 'success');
+      this.renderAutomation(document.getElementById('main-view'));
+    },
+    async deletePortalCredFromHub(clientId) {
+      if (!clientId || !window.gstDesktop?.deletePortalCred) return;
+      const res = await window.gstDesktop.deletePortalCred(clientId);
+      if (res?.creds) this.portalCreds = res.creds;
+      toast('Removed saved portal login for this client.', 'info');
+      this.renderAutomation(document.getElementById('main-view'));
+    },
+    async saveFreeToggle(key, val) {
+      if (window.gstDesktop?.setDesktopConfig) {
+        await window.gstDesktop.setDesktopConfig({ [key]: !!val });
+        toast('Free automation preference saved!', 'success');
+      }
     },
     async runAutoChecksNow() {
       if (window.gstDesktop?.runChecksNow) { await window.gstDesktop.runChecksNow(); this.loadDesktopAutomation(); toast('Checked Downloads folder & schedules!', 'success'); }
@@ -4522,7 +4653,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.2.1 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.3.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4561,7 +4692,7 @@
                 <div class="font-semibold text-sm flex items-center gap-2">${ic('phone','w-4 h-4 text-[var(--primary)]')}<span>Default Cloud Auto-Connect (4G/5G &amp; Wi-Fi)</span></div>
                 <span id="cloud-hub-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success)]/15 text-[var(--success)]">Built-In Default</span>
               </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">This PC app and the <strong>GSTFlow Admin Android APK v4.2</strong> are <strong>connected by default</strong> — zero manual URL or tunnel setup required. Sign in once with Google to link this PC so mobile shows the active PC username &amp; company, lets you edit PC settings remotely, and supports 1-tap remote logout.</p>
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">This PC app and the <strong>GSTFlow Admin Android APK v4.3</strong> are <strong>connected by default</strong> — zero manual URL or tunnel setup required. Sign in once with Google to link this PC so mobile shows the active PC username &amp; company, lets you edit PC settings remotely, and supports 1-tap remote logout.</p>
               <div id="cloud-hub-details" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] space-y-1">
                 <div>Mobile Console URL: <strong class="font-mono text-[var(--link)] break-all">https://gstflow-admin-hub-926254607223.asia-southeast1.run.app</strong> <button type="button" onclick="copyText('https://gstflow-admin-hub-926254607223.asia-southeast1.run.app','Mobile Console URL copied!')" class="underline ml-1">Copy</button></div>
                 <div class="text-[var(--muted-foreground)]">Install Windows EXE v4.0 and click <strong>Sign in with Google</strong> once to activate live sync.</div>
@@ -4593,7 +4724,7 @@
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
                 <div>
-                  <div class="font-bold text-sm">GSTFlow Pro v4.2.1 — Liquid Glass Edition</div>
+                  <div class="font-bold text-sm">GSTFlow Pro v4.3.0 — Liquid Glass Edition</div>
                   <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
                 </div>
               </div>
@@ -4771,7 +4902,7 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'4.2.1',
+        name:'gstflow-pro', version:'4.3.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },

@@ -45,7 +45,8 @@ const files = {
   seenDownloads: () => path.join(getDataRoot(), 'seen-downloads.json'),
   secrets: () => path.join(getDataRoot(), 'secrets.enc.json'),
   queue: () => path.join(getDataRoot(), 'wa-queue.json'),
-  filingStatus: () => path.join(getDataRoot(), 'filing-status.json')
+  filingStatus: () => path.join(getDataRoot(), 'filing-status.json'),
+  portalCreds: () => path.join(getDataRoot(), 'portal-creds.enc.json')
 };
 
 function readJSON(fp, fallback) {
@@ -128,8 +129,80 @@ function defaultConfig() {
     invoicePrefix: 'STT/26-27/',
     appUserName: '',
     activeTab: 'dashboard',
-    cloudLoggedOut: false
+    cloudLoggedOut: false,
+    freeAutoOpenWA: true,
+    freeAutoRemindUnfiled: true
   };
+}
+
+function loadPortalCredsRaw() {
+  const raw = readJSON(files.portalCreds(), null);
+  if (!raw || !raw.data) return {};
+  try {
+    const buf = Buffer.from(raw.data, 'base64');
+    const txt = raw.encrypted && safeStorage && safeStorage.isEncryptionAvailable()
+      ? safeStorage.decryptString(buf)
+      : buf.toString('utf8');
+    const parsed = JSON.parse(txt);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePortalCredsRaw(map) {
+  const json = JSON.stringify(map || {});
+  if (safeStorage && safeStorage.isEncryptionAvailable()) {
+    const enc = safeStorage.encryptString(json).toString('base64');
+    writeJSON(files.portalCreds(), { encrypted: true, data: enc });
+  } else {
+    writeJSON(files.portalCreds(), { encrypted: false, data: Buffer.from(json, 'utf8').toString('base64') });
+  }
+}
+
+// Store client GST Portal ID/Password locally encrypted (NEVER synced to cloud!)
+function saveClientPortalCred({ clientId, username, password }) {
+  const id = String(clientId || '').trim();
+  if (!id) return listPortalCredsMasked();
+  const map = loadPortalCredsRaw();
+  const prev = map[id] || { username: '', password: '' };
+  const nextUser = username !== undefined ? String(username || '').trim() : prev.username;
+  const nextPass = password === '__KEEP__' ? prev.password : String(password || '');
+  if (!nextUser && !nextPass) {
+    delete map[id];
+  } else {
+    map[id] = { username: nextUser, password: nextPass, updatedAt: new Date().toISOString() };
+  }
+  writePortalCredsRaw(map);
+  return listPortalCredsMasked();
+}
+
+function getClientPortalCred(clientId) {
+  const id = String(clientId || '').trim();
+  if (!id) return null;
+  const rec = loadPortalCredsRaw()[id];
+  return rec ? { clientId: id, username: rec.username || '', password: rec.password || '' } : null;
+}
+
+function deleteClientPortalCred(clientId) {
+  const id = String(clientId || '').trim();
+  const map = loadPortalCredsRaw();
+  delete map[id];
+  writePortalCredsRaw(map);
+  return listPortalCredsMasked();
+}
+
+function listPortalCredsMasked() {
+  const map = loadPortalCredsRaw();
+  const out = {};
+  for (const [id, rec] of Object.entries(map)) {
+    out[id] = {
+      username: rec.username || '',
+      hasPassword: !!rec.password,
+      updatedAt: rec.updatedAt || ''
+    };
+  }
+  return out;
 }
 
 function getConfig() {
@@ -205,6 +278,10 @@ module.exports = {
   saveSecrets,
   loadSecrets,
   getMaskedSecrets,
+  saveClientPortalCred,
+  getClientPortalCred,
+  deleteClientPortalCred,
+  listPortalCredsMasked,
   getConfig,
   saveConfig,
   setFilingStatus,

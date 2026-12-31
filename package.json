@@ -1,7 +1,7 @@
 {
   "name": "gstflow-pro",
-  "version": "4.2.1",
-  "description": "GSTFlow Pro v4.2 (Made by Ankit Patel) — Liquid Glass India GST 2.0 PC Suite with Default-Connected Mobile Developer Console & Remote Logout",
+  "version": "4.3.0",
+  "description": "GSTFlow Pro v4.3 (Made by Ankit Patel) — Liquid Glass India GST 2.0 PC Suite with Free Auto-Portal Assistant, Local Encrypted ID/Pass Autofill, Auto-Download & WA Reminder",
   "main": "main.js",
   "author": "Ankit Patel",
   "license": "MIT",
@@ -21,6 +21,7 @@
       "main.js",
       "preload.js",
       "preload-cloud.js",
+      "preload-portal.js",
       "src/**/*",
       "app/**/*"
     ],

@@ -1,13 +1,14 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, Notification, shell, Menu, Tray, nativeImage, dialog, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, Notification, shell, Menu, Tray, nativeImage, dialog, clipboard, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const store = require('./src/store');
 const gspService = require('./src/gspService');
 const waCloud = require('./src/whatsappCloud');
-const { DownloadsWatcher } = require('./src/downloadsWatcher');
+const { DownloadsWatcher, detectARN } = require('./src/downloadsWatcher');
+const { isGstPortalUrl, getPortalTargetUrl, parsePortalStatusText, resolveDownloadTarget } = require('./src/portalAssistant');
 const { AutomationScheduler } = require('./src/scheduler');
 const { RemoteAdminServer } = require('./src/remoteAdmin');
 const { TunnelManager } = require('./src/tunnelManager');
@@ -98,7 +99,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v4.2 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v4.3 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -171,7 +172,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v4.2 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v4.3 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -182,7 +183,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v4.2 — Made by Ankit Patel', 'Automatic background alerts & Cloud Hub are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v4.3 — Made by Ankit Patel', 'Automatic background alerts & Cloud Hub are active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -214,17 +215,261 @@ function openWhatsAppWindow(targetUrl = 'https://web.whatsapp.com/') {
   waWindow.on('closed', () => { waWindow = null; });
 }
 
-// Assisted Official GST Portal Window (user signs in & solves CAPTCHA themselves safely; downloads are auto-organized by DownloadsWatcher!)
-function openGSTPortalWindow() {
-  if (gstPortalWindow && !gstPortalWindow.isDestroyed()) { gstPortalWindow.show(); gstPortalWindow.focus(); return; }
+let activePortalClient = null;
+let portalDownloadHooked = false;
+let portalLastAutoFillUrl = '';
+
+function notifyPortalBanner(msg) {
+  if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
+    gstPortalWindow.webContents.send('portal:banner', String(msg || ''));
+  }
+}
+
+function resolveClientByIdOrFirst(clientId) {
+  const clients = store.readJSON(store.files.clients(), []);
+  if (clientId) {
+    const found = clients.find(c => c.id === clientId);
+    if (found) return found;
+  }
+  return activePortalClient || clients[0] || null;
+}
+
+function attachPortalDownloadHook() {
+  if (portalDownloadHooked) return;
+  portalDownloadHooked = true;
+  const portalSession = session.fromPartition('persist:gstportal');
+  portalSession.on('will-download', (_evt, item) => {
+    const clients = store.readJSON(store.files.clients(), []);
+    const target = resolveDownloadTarget({
+      origName: item.getFilename(),
+      url: item.getURL(),
+      activeClient: activePortalClient,
+      clients
+    });
+    item.setSavePath(target.targetPath);
+
+    item.once('done', async (_e, state) => {
+      if (state !== 'completed') return;
+      let sample = '';
+      const ext = path.extname(target.targetPath).toLowerCase();
+      if (['.json', '.csv', '.txt', '.html'].includes(ext)) {
+        try { sample = fs.readFileSync(target.targetPath, 'utf8').slice(0, 8192); } catch {}
+      }
+      const arn = detectARN(sample);
+      const { client, clientName, category, period, targetPath, fileName } = target;
+
+      if (client && (category === 'gstr1' || category === 'gstr3b')) {
+        store.setFilingStatus({
+          clientId: client.id,
+          period,
+          form: category === 'gstr1' ? 'GSTR1' : 'GSTR3B',
+          status: 'Filed',
+          arn,
+          filedDate: new Date().toISOString().slice(0, 10),
+          source: 'portal_auto',
+          fileName
+        });
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('filing:updated', store.getFilingStatusMap());
+        }
+      }
+
+      store.appendLog({
+        type: `portal_download_${category}`,
+        status: 'success',
+        clientId: client?.id || '',
+        clientName,
+        filePath: targetPath,
+        message: `Auto-saved ${category.toUpperCase()} from GST Portal → Clients\\${store.sanitizeName(clientName)}\\${category}\\${fileName}${arn ? ` (ARN ${arn})` : ''}`
+      });
+
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('automation:fileFiled', {
+          category, clientId: client?.id || '', clientName, period, arn, destPath: targetPath, fileName
+        });
+      }
+
+      const cfg = store.getConfig();
+      if (client && (category === 'gstr2b' || category === 'gstr3b' || category === 'challan')) {
+        const dispatch = await scheduler.dispatchToClient({ kind: category, client, period, filePath: targetPath, fileName });
+        // Free Auto-Open WhatsApp Chat (1-click Send — zero API needed!)
+        if (dispatch.mode === 'queued' && cfg.freeAutoOpenWA !== false && client.waOptIn && client.mobile && dispatch.queueItem) {
+          clipboard.writeText(String(dispatch.queueItem.message || ''));
+          if (fs.existsSync(targetPath)) shell.showItemInFolder(targetPath);
+          const digits = String(client.mobile || '').replace(/\D/g, '');
+          const phone = digits.length === 10 ? `91${digits}` : digits;
+          if (phone) openWhatsAppWindow(`https://wa.me/${phone}?text=${encodeURIComponent(dispatch.queueItem.message || '')}`);
+          notifyPortalBanner(`Saved ${fileName} & opened WhatsApp chat (message copied)!`);
+          return;
+        }
+      }
+      sendToastNotification(
+        `Saved ${category.toUpperCase()} — ${clientName}`,
+        `Folder: Clients\\${store.sanitizeName(clientName)}\\${category}\\${fileName}`,
+        'documents'
+      );
+      notifyPortalBanner(`Saved ${fileName} to ${clientName} folder!`);
+    });
+  });
+}
+
+async function fillCredentialsInPortalWindow(win) {
+  if (!win || win.isDestroyed()) return { ok: false, message: 'Portal window closed.' };
+  const url = win.webContents.getURL();
+  if (!isGstPortalUrl(url) || !/\/services\/login/i.test(url)) {
+    return { ok: false, message: 'Open the GST Portal Login page first.' };
+  }
+  if (!activePortalClient) {
+    return { ok: false, message: 'Select a client in GSTFlow Pro first.' };
+  }
+  const cred = store.getClientPortalCred(activePortalClient.id);
+  if (!cred || (!cred.username && !cred.password)) {
+    return { ok: false, message: `No Portal ID/Password saved for ${activePortalClient.name}.` };
+  }
+  const payload = JSON.stringify({ u: cred.username || '', p: cred.password || '' });
+  const filled = await win.webContents.executeJavaScript(`(() => {
+    const data = ${payload};
+    function setVal(el, val) {
+      if (!el || !val) return false;
+      const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+      if (proto && proto.set) proto.set.call(el, val);
+      else el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.dispatchEvent(new Event('blur', { bubbles: true }));
+      return true;
+    }
+    const uEl = document.querySelector('#username, input[name="userName"], input[name="username"], input[placeholder*="Username" i]');
+    const pEl = document.querySelector('#user_pass, input[name="password"], input[type="password"]');
+    const okU = setVal(uEl, data.u);
+    const okP = setVal(pEl, data.p);
+    const cap = document.querySelector('#captcha, input[name="captcha"], input[placeholder*="captcha" i]');
+    if (cap) setTimeout(() => { try { cap.focus(); } catch {} }, 120);
+    return { okU, okP };
+  })();`).catch(() => ({ okU: false, okP: false }));
+
+  if (filled.okU || filled.okP) {
+    notifyPortalBanner(`Auto-filled ID & Password for ${activePortalClient.name} — enter CAPTCHA & click Login.`);
+    store.appendLog({ type: 'portal_autofill', status: 'info', clientId: activePortalClient.id, clientName: activePortalClient.name, message: `Auto-filled GST Portal login for ${activePortalClient.name} (user solves CAPTCHA)` });
+    return { ok: true, filled };
+  }
+  return { ok: false, message: 'Login input boxes not visible yet — wait 2s and click Auto-Fill ID/Pass.' };
+}
+
+function injectPortalToolbar(win) {
+  if (!win || win.isDestroyed()) return;
+  const curUrl = win.webContents.getURL();
+  if (!isGstPortalUrl(curUrl)) return;
+  const clientLabel = activePortalClient ? `${activePortalClient.name} (${activePortalClient.gstin || 'No GSTIN'})` : 'No client selected';
+  const js = `(() => {
+    if (document.getElementById('gstflow-portal-bar')) {
+      const cl = document.getElementById('gstflow-pb-client');
+      if (cl) cl.textContent = ${JSON.stringify(clientLabel)};
+      return;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'gstflow-portal-bar';
+    bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:96vw;padding:8px 12px;border-radius:16px;background:rgba(4,18,22,0.92);backdrop-filter:blur(16px);border:1px solid rgba(74,222,128,0.5);box-shadow:0 14px 36px rgba(0,0,0,0.55);color:#ecfdf5;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;';
+    const mkBtn = (txt, bg, fg, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt;
+      b.style.cssText = 'border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:6px 10px;font:700 11px/1 "Segoe UI",sans-serif;cursor:pointer;background:' + bg + ';color:' + fg + ';';
+      b.onclick = fn; return b;
+    };
+    const tag = document.createElement('span');
+    tag.id = 'gstflow-pb-client';
+    tag.textContent = ${JSON.stringify(clientLabel)};
+    tag.style.cssText = 'padding:4px 8px;border-radius:8px;background:rgba(16,185,129,0.18);color:#6ee7b7;font-size:11px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    bar.appendChild(tag);
+    bar.appendChild(mkBtn('Auto-Fill ID/Pass', '#10b981', '#02140e', async () => {
+      if (window.gstPortalHost) {
+        const r = await window.gstPortalHost.requestFill();
+        if (r && r.message) setNote(r.message);
+      }
+    }));
+    bar.appendChild(mkBtn('Verify Filed / Pending', '#22d3ee', '#02140e', async () => {
+      if (window.gstPortalHost) {
+        setNote('Scanning open page...');
+        const r = await window.gstPortalHost.submitPageText(location.href, document.body.innerText || '');
+        if (r && r.message) setNote(r.message);
+      }
+    }));
+    bar.appendChild(mkBtn('Returns', '#132a30', '#ecfdf5', () => window.gstPortalHost?.openTarget('returns')));
+    bar.appendChild(mkBtn('Challan', '#132a30', '#ecfdf5', () => window.gstPortalHost?.openTarget('challan')));
+    bar.appendChild(mkBtn('Folder', '#132a30', '#a7f3d0', () => window.gstPortalHost?.openClientFolder()));
+    const note = document.createElement('span');
+    note.id = 'gstflow-pb-note';
+    note.style.cssText = 'font-size:11px;color:#fde68a;font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    bar.appendChild(note);
+    function setNote(t) { note.textContent = String(t || ''); }
+    if (window.gstPortalHost?.onBanner) window.gstPortalHost.onBanner(setNote);
+    document.body.appendChild(bar);
+  })();`;
+  win.webContents.executeJavaScript(js).catch(() => {});
+}
+
+// Assisted Official GST Portal Window (user signs in & solves CAPTCHA themselves safely; downloads auto-save by Client Name!)
+function openGSTPortalWindow(opts = {}) {
+  attachPortalDownloadHook();
+  const client = resolveClientByIdOrFirst(opts?.clientId);
+  if (client) activePortalClient = client;
+  const targetUrl = getPortalTargetUrl(opts?.targetPage || 'login');
+  portalLastAutoFillUrl = '';
+
+  if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
+    gstPortalWindow.setTitle(`GST Portal — ${activePortalClient ? activePortalClient.name : 'Select Client'} (Auto-Save Active)`);
+    if (opts?.targetPage) gstPortalWindow.loadURL(targetUrl);
+    else injectPortalToolbar(gstPortalWindow);
+    gstPortalWindow.show();
+    gstPortalWindow.focus();
+    if (opts?.autoFill !== false && /\/services\/login/i.test(gstPortalWindow.webContents.getURL())) {
+      setTimeout(() => fillCredentialsInPortalWindow(gstPortalWindow), 500);
+    }
+    return { ok: true, clientName: activePortalClient?.name || '' };
+  }
+
   const iconPath = path.join(__dirname, 'app', 'icon.png');
   gstPortalWindow = new BrowserWindow({
-    width: 1200, height: 820, title: 'Official GST Portal (Downloads auto-save by Client Name)',
+    width: 1260,
+    height: 850,
+    title: `GST Portal — ${activePortalClient ? activePortalClient.name : 'Select Client'} (Auto-Save Active)`,
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
-    webPreferences: { partition: 'persist:gstportal', contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: {
+      preload: path.join(__dirname, 'preload-portal.js'),
+      partition: 'persist:gstportal',
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
   });
-  gstPortalWindow.loadURL('https://services.gst.gov.in/services/login');
+
+  // Keep GST Portal popups (like Challan PDF preview tabs) in the same session so will-download catches them!
+  gstPortalWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isGstPortalUrl(url)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 1120, height: 780,
+          webPreferences: { partition: 'persist:gstportal', contextIsolation: true, nodeIntegration: false, sandbox: true }
+        }
+      };
+    }
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  gstPortalWindow.webContents.on('did-finish-load', () => {
+    injectPortalToolbar(gstPortalWindow);
+    const u = gstPortalWindow.webContents.getURL();
+    if (opts?.autoFill !== false && /\/services\/login/i.test(u) && portalLastAutoFillUrl !== u && activePortalClient) {
+      portalLastAutoFillUrl = u;
+      setTimeout(() => fillCredentialsInPortalWindow(gstPortalWindow), 900);
+    }
+  });
+
+  gstPortalWindow.loadURL(targetUrl);
   gstPortalWindow.on('closed', () => { gstPortalWindow = null; });
+  return { ok: true, clientName: activePortalClient?.name || '' };
 }
 
 // ---------------- IPC HANDLERS ----------------
@@ -245,16 +490,85 @@ ipcMain.handle('doc:reveal', async (_e, fp) => {
 });
 ipcMain.handle('vault:path', async () => store.getVaultRoot());
 ipcMain.handle('wa:open', async (_e, url) => { openWhatsAppWindow(url || 'https://web.whatsapp.com/'); return { ok: true }; });
-ipcMain.handle('gst:openPortal', async () => { openGSTPortalWindow(); return { ok: true }; });
+ipcMain.handle('gst:openPortal', async (_e, opts) => openGSTPortalWindow(opts || {}));
 ipcMain.handle('gst:openTrackPortal', async (_e, gstin) => {
   if (gstin) clipboard.writeText(String(gstin).toUpperCase());
-  const win = new BrowserWindow({
-    width: 1120, height: 780,
-    title: 'Verify GST Filing Status (GSTIN copied to clipboard)',
-    webPreferences: { partition: 'persist:gstportal', contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  win.loadURL('https://services.gst.gov.in/services/searchtp');
+  const clients = store.readJSON(store.files.clients(), []);
+  const matched = gstin ? clients.find(c => String(c.gstin || '').toUpperCase() === String(gstin).toUpperCase()) : null;
+  return openGSTPortalWindow({ clientId: matched?.id, targetPage: 'searchtp', autoFill: false });
+});
+
+// Local DPAPI-Encrypted Portal Credential Vault IPC (never sent to cloud!)
+ipcMain.handle('portal:saveCred', async (_e, payload) => ({ ok: true, creds: store.saveClientPortalCred(payload || {}) }));
+ipcMain.handle('portal:listCreds', async () => store.listPortalCredsMasked());
+ipcMain.handle('portal:deleteCred', async (_e, clientId) => ({ ok: true, creds: store.deleteClientPortalCred(clientId) }));
+
+// Sandboxed IPC strictly for assisted GST Portal floating bar
+ipcMain.handle('portal:getContext', async () => ({
+  client: activePortalClient ? { id: activePortalClient.id, name: activePortalClient.name, gstin: activePortalClient.gstin } : null
+}));
+ipcMain.handle('portal:requestFill', async () => fillCredentialsInPortalWindow(gstPortalWindow));
+ipcMain.handle('portal:openActiveFolder', async () => {
+  const dir = activePortalClient ? store.getClientFolder(activePortalClient.name) : store.getVaultRoot();
+  await shell.openPath(dir);
   return { ok: true };
+});
+ipcMain.handle('portal:navigateTarget', async (_e, pageKey) => {
+  if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
+    gstPortalWindow.loadURL(getPortalTargetUrl(pageKey));
+  }
+  return { ok: true };
+});
+ipcMain.handle('portal:verifyText', async (_e, { pageUrl, text }) => {
+  if (!isGstPortalUrl(pageUrl)) return { ok: false, message: 'Only official GST Portal pages can be verified.' };
+  const client = activePortalClient || store.readJSON(store.files.clients(), [])[0];
+  if (!client) return { ok: false, message: 'Select a client in GSTFlow Pro first.' };
+  const fallback = gspService.prevMonthPeriod();
+  const parsed = parsePortalStatusText(text, fallback);
+  if (!parsed.length) {
+    return { ok: false, message: 'Open Returns Dashboard or Track Return Status table first, then click Verify.' };
+  }
+  let filedCount = 0;
+  let pendingList = [];
+  const cfg = store.getConfig();
+  for (const rec of parsed) {
+    if (rec.status === 'Filed') {
+      filedCount += 1;
+      store.setFilingStatus({
+        clientId: client.id,
+        period: rec.period,
+        form: rec.form,
+        status: 'Filed',
+        arn: rec.arn || '',
+        filedDate: new Date().toISOString().slice(0, 10),
+        source: 'portal_verify',
+        fileName: ''
+      });
+    } else {
+      pendingList.push(rec);
+    }
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('filing:updated', store.getFilingStatusMap());
+    mainWindow.webContents.send('portal:verified', { clientId: client.id, clientName: client.name, filedCount, pendingCount: pendingList.length, records: parsed });
+  }
+  store.appendLog({
+    type: 'portal_verify',
+    status: pendingList.length ? 'warning' : 'success',
+    clientId: client.id,
+    clientName: client.name,
+    message: `Portal verified ${client.name}: ${filedCount} Filed, ${pendingList.length} Pending/Unfiled.`
+  });
+  // Auto-queue free WhatsApp reminders for unfiled returns!
+  if (cfg.freeAutoRemindUnfiled !== false && pendingList.length) {
+    for (const pRec of pendingList.slice(0, 2)) {
+      const kind = pRec.form === 'GSTR1' ? 'gstr1_unfiled' : 'gstr3b_unfiled';
+      await scheduler.dispatchToClient({ kind, client, period: pRec.period });
+    }
+  }
+  const msg = `Verified ${client.name}: ${filedCount} Filed, ${pendingList.length} Pending${pendingList.length && cfg.freeAutoRemindUnfiled !== false ? ' (WA reminder queued!)' : ''}`;
+  sendToastNotification('GST Portal Status Verified', msg, 'filing');
+  return { ok: true, message: msg, filedCount, pendingCount: pendingList.length };
 });
 ipcMain.handle('notify', async (_e, { title, body, nav }) => ({ ok: sendToastNotification(title, body, nav) }));
 
@@ -376,7 +690,7 @@ const remoteAdmin = new RemoteAdminServer({
     const logs = store.getLogs();
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
     return {
-      version: 'v4.2.1',
+      version: 'v4.3.0',
       appLocked: !!cfg.appLocked,
       appLockMessage: cfg.appLockMessage || '',
       remindersEnabled: !!cfg.remindersEnabled,
