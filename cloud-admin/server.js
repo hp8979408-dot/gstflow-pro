@@ -102,12 +102,12 @@ app.get('/api/config', (_req, res) => {
       firestoreDatabaseId: firebaseConfig.firestoreDatabaseId
     },
     adminEmailsConfigured: Boolean(ADMIN_EMAIL),
-    version: '4.2.1'
+    version: '5.0.0'
   });
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'gstflow-admin-hub', version: '4.2.1', author: 'Ankit Patel', time: new Date().toISOString() });
+  res.json({ ok: true, service: 'gstflow-admin-hub', version: '5.0.0', author: 'Ankit Patel', time: new Date().toISOString() });
 });
 
 app.get('/api/me', requireAuth, (req, res) => {
@@ -149,12 +149,12 @@ app.get('/api/logs', requireAuth, async (req, res) => {
   try {
     const col = db.collection('activityLogs');
     const snap = req.isAdmin
-      ? await col.limit(120).get()
-      : await col.where('ownerId', '==', req.user.uid).limit(80).get();
+      ? await col.limit(250).get()
+      : await col.where('ownerId', '==', req.user.uid).limit(150).get();
 
     const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
-      .slice(0, 80);
+      .slice(0, 200);
 
     res.json({ ok: true, logs });
   } catch (err) {
@@ -196,6 +196,12 @@ app.post('/api/pc/heartbeat', requireAuth, async (req, res) => {
       });
     }
 
+    const fsSum = b.filingSummary && typeof b.filingSummary === 'object' ? {
+      filed: Math.max(0, Math.min(99999, Math.round(Number(b.filingSummary.filed) || 0))),
+      pending: Math.max(0, Math.min(99999, Math.round(Number(b.filingSummary.pending) || 0))),
+      overdue: Math.max(0, Math.min(99999, Math.round(Number(b.filingSummary.overdue) || 0)))
+    } : (existing?.filingSummary || { filed: 0, pending: 0, overdue: 0 });
+
     const nextDoc = {
       deviceId,
       ownerId: req.user.uid,
@@ -204,10 +210,17 @@ app.post('/api/pc/heartbeat', requireAuth, async (req, res) => {
       hostname: cleanStr(b.hostname || existing?.hostname || 'Windows-PC', 120),
       appUserName: cleanStr(b.appUserName || req.user.name || b.osUsername || 'Operator', 120),
       appUserEmail: cleanStr(b.appUserEmail || req.user.email || '', 200),
+      appUserMobile: cleanStr(b.appUserMobile || existing?.appUserMobile || '', 24),
+      appUserState: cleanStr(b.appUserState || existing?.appUserState || '', 64),
+      onboardingDone: typeof b.onboardingDone === 'boolean' ? b.onboardingDone : !!existing?.onboardingDone,
       activeCompanyName: cleanStr(b.activeCompanyName || b.businessName || existing?.activeCompanyName || 'No Company Selected', 160),
       activeCompanyGstin: cleanStr(b.activeCompanyGstin || b.gstin || existing?.activeCompanyGstin || '', 20).toUpperCase(),
       activeTab: cleanStr(b.activeTab || existing?.activeTab || 'dashboard', 48),
-      appVersion: cleanStr(b.appVersion || '4.2.1', 24),
+      lastAction: cleanStr(b.lastAction || existing?.lastAction || 'Active in dashboard', 240),
+      lastActionAt: b.lastAction ? nowIso : (existing?.lastActionAt || nowIso),
+      sessionStartedAt: cleanStr(b.sessionStartedAt || (isFreshLogin ? nowIso : existing?.sessionStartedAt || nowIso), 48),
+      filingSummary: fsSum,
+      appVersion: cleanStr(b.appVersion || '5.0.0', 24),
       platform: cleanStr(b.platform || 'win32', 24),
       sessionStatus: 'active',
       online: true,
@@ -245,7 +258,7 @@ app.post('/api/pc/heartbeat', requireAuth, async (req, res) => {
         companyName: nextDoc.activeCompanyName,
         type: 'pc_signin',
         status: 'success',
-        message: `PC signed in: ${nextDoc.osUsername} (${nextDoc.hostname}) using ${nextDoc.activeCompanyName}${nextDoc.activeCompanyGstin ? ` [${nextDoc.activeCompanyGstin}]` : ''}`,
+        message: `PC signed in: ${nextDoc.appUserName} / ${nextDoc.osUsername} (${nextDoc.hostname}) using ${nextDoc.activeCompanyName}${nextDoc.activeCompanyGstin ? ` [${nextDoc.activeCompanyGstin}]` : ''}`,
         actorEmail: nextDoc.ownerEmail
       });
     }
@@ -260,6 +273,64 @@ app.post('/api/pc/heartbeat', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('POST /api/pc/heartbeat error:', err.message);
     res.status(500).json({ ok: false, error: 'Failed to record heartbeat.' });
+  }
+});
+
+// Always-on PC Activity Feed endpoint (writes strictly via Admin SDK; firestore.rules stays locked)
+app.post('/api/pc/activity', requireAuth, async (req, res) => {
+  const b = req.body || {};
+  const deviceId = cleanDeviceId(b.deviceId);
+  if (!deviceId) {
+    return res.status(400).json({ ok: false, error: 'Invalid deviceId format.' });
+  }
+
+  const ref = db.collection('pcSessions').doc(deviceId);
+  try {
+    const snap = await ref.get();
+    const existing = snap.exists ? snap.data() : null;
+    if (existing && existing.ownerId !== req.user.uid) {
+      return res.status(403).json({ ok: false, error: 'Device ID belongs to another Google account.' });
+    }
+
+    const rawEvents = Array.isArray(b.events)
+      ? b.events.slice(0, 10)
+      : [{ type: b.type, status: b.status, message: b.message, companyName: b.companyName, osUsername: b.osUsername }];
+
+    const validEvents = rawEvents
+      .filter((e) => e && e.message && String(e.message).trim().length > 0)
+      .map((e) => ({
+        ownerId: req.user.uid,
+        deviceId,
+        osUsername: cleanStr(e.osUsername || b.osUsername || existing?.osUsername || 'Unknown User', 100),
+        companyName: cleanStr(e.companyName || b.companyName || existing?.activeCompanyName || '', 160),
+        type: cleanStr(e.type || 'activity', 64).replace(/[^a-zA-Z0-9_:-]/g, '_'),
+        status: ['info', 'success', 'warning', 'error'].includes(e.status) ? e.status : 'info',
+        message: cleanStr(e.message, 500),
+        actorEmail: cleanStr(req.user.email || '', 200),
+        timestamp: new Date().toISOString()
+      }));
+
+    if (!validEvents.length) {
+      return res.status(400).json({ ok: false, error: 'No valid activity events supplied.' });
+    }
+
+    const batch = db.batch();
+    for (const ev of validEvents) {
+      const id = `LOG-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
+      batch.set(db.collection('activityLogs').doc(id), ev);
+    }
+    const lastEv = validEvents[validEvents.length - 1];
+    batch.set(ref, {
+      lastAction: cleanStr(lastEv.message, 240),
+      lastActionAt: lastEv.timestamp,
+      updatedAt: lastEv.timestamp
+    }, { merge: true });
+
+    await batch.commit();
+    res.json({ ok: true, recorded: validEvents.length });
+  } catch (err) {
+    console.error('POST /api/pc/activity error:', err.message);
+    res.status(500).json({ ok: false, error: 'Failed to record activity.' });
   }
 });
 

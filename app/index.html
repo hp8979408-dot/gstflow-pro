@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23041418%27 stroke=%27%234ade80%27 stroke-width=%272%27/%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%276%27 fill=%27%2306302a%27 stroke=%27%2322d3ee%27 stroke-width=%271.5%27/%3E%3Cpath d=%27M11 11.5l5 4.5-5 4.5M17.5 11.5l5 4.5-5 4.5%27 stroke=%27%23a7f3d0%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
-  <title>GSTFlow Pro v4.3 — Liquid Glass GST 2.0 Suite | Made by Ankit Patel</title>
+  <title>GSTFlow Pro v5.0 — Liquid Glass GST 2.0 Suite | Made by Ankit Patel</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="tailwindcss.min.js"></script>
   <style>
@@ -686,7 +686,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-semibold text-sm leading-tight truncate">GSTFlow Pro</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">v4.3 • Made by Ankit Patel</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">v5.0 • Made by Ankit Patel</div>
         </div>
       </div>
       <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-4 text-xs"></nav>
@@ -699,7 +699,7 @@
         <div class="text-[11px] text-[var(--muted-foreground)] truncate hidden" id="sidebar-pc-user"></div>
         <div class="mt-2 p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Liquid Glass v4.3</div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--muted-foreground)] font-medium">Liquid Glass v5.0</div>
             <div class="text-xs font-bold truncate" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
           </div>
           <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 16%, transparent);color:var(--chart-4, var(--warning))">
@@ -752,7 +752,7 @@
       <!-- View Container -->
       <main id="main-view" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto min-w-0 fade-in"></main>
       <footer class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--card)]/60 text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-        <span>GSTFlow Pro v4.3.0 — Liquid Glass GST 2.0 Suite</span>
+        <span>GSTFlow Pro v5.0.0 — Liquid Glass GST 2.0 Suite</span>
         <span class="font-semibold text-[var(--foreground)]">Made by Ankit Patel</span>
       </footer>
     </div>
@@ -927,7 +927,9 @@
         bank: 'HDFC Bank • A/C 50200012345678 • IFSC HDFC0001234',
         upi: 'sharmatax@okhdfcbank',
         prefix: 'STT/26-27/',
-        filingScheme: 'Monthly'
+        filingScheme: 'Monthly',
+        operatorName: '',
+        onboardingDone: false
       },
       clients: [
         { id:'C1', name:'Shree Ganesh Traders', gstin:'27AABCU9603R1ZN', mobile:'9820112233', email:'accounts@ganeshtraders.in', state:'27', role:'Customer', scheme:'Monthly', waOptIn:true, waOptInDate:'2026-04-12', notes:'Primary wholesale buyer — Mumbai' },
@@ -1433,7 +1435,7 @@
       }
       // Electron desktop bridge detection
       if (window.gstDesktop && window.gstDesktop.isElectron) {
-        document.getElementById('runtime-badge').textContent = 'Windows EXE v4.3';
+        document.getElementById('runtime-badge').textContent = 'Windows EXE v5.0';
         document.getElementById('runtime-badge').className = 'px-2 py-0.5 rounded-full bg-[var(--success)]/20 text-[var(--success)] font-medium';
         if (window.gstDesktop.syncReminders) window.gstDesktop.syncReminders(this.state.reminders);
         if (window.gstDesktop.syncClients) window.gstDesktop.syncClients(this.state.clients);
@@ -1453,6 +1455,10 @@
         if (window.gstDesktop.onPortalVerified) window.gstDesktop.onPortalVerified((info) => {
           toast(`Portal Verified ${info.clientName}: ${info.filedCount} Filed, ${info.pendingCount} Pending!`, info.pendingCount ? 'warning' : 'success');
           if (this.tab === 'filing' || this.tab === 'dashboard' || this.tab === 'automation') this.render();
+        });
+        if (window.gstDesktop.onFYProgress) window.gstDesktop.onFYProgress((q) => {
+          this.fyProgress = q;
+          this.updateFYProgressUI(q);
         });
         if (window.gstDesktop.onNavigate) window.gstDesktop.onNavigate((tab) => { if (tab) this.navigate(tab); });
         if (window.gstDesktop.onFileAutoFiled) window.gstDesktop.onFileAutoFiled((info) => {
@@ -1500,6 +1506,81 @@
       this.applyTheme(localStorage.getItem('gstflow_theme') || 'dark');
       this.initAuroraMotion();
       this.checkLocalAlertsToast();
+      // v5.0 First-Launch Onboarding & Admin-Managed Sign-In Gate
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => this.checkOnboardingGate(), { once: true });
+      } else {
+        setTimeout(() => this.checkOnboardingGate(), 0);
+      }
+    },
+    logCloud(type, message, status='info') {
+      if (window.gstDesktop?.cloudLogActivity && message) {
+        window.gstDesktop.cloudLogActivity(type, message, status, this.state?.profile?.bizName || '');
+      }
+    },
+    checkOnboardingGate() {
+      const done = !!this.state?.profile?.onboardingDone;
+      if (!done) this.openOnboardingOverlay(false);
+    },
+    openOnboardingOverlay(allowCancel=false) {
+      const ov = document.getElementById('onboarding-overlay');
+      if (!ov) return;
+      const p = this.state?.profile || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('ob-company', p.bizName || '');
+      setVal('ob-gstin', p.gstin || '');
+      setVal('ob-user', p.operatorName || '');
+      setVal('ob-mobile', p.phone || p.waNumber || '');
+      setVal('ob-state', p.state || '27');
+      const cancelBtn = document.getElementById('ob-cancel-btn');
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', !allowCancel);
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    },
+    closeOnboardingOverlay() {
+      const ov = document.getElementById('onboarding-overlay');
+      if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+    },
+    async submitOnboarding(e) {
+      e.preventDefault();
+      const company = String(document.getElementById('ob-company')?.value || '').trim();
+      const gstin = String(document.getElementById('ob-gstin')?.value || '').trim().toUpperCase();
+      const user = String(document.getElementById('ob-user')?.value || '').trim();
+      const mobile = String(document.getElementById('ob-mobile')?.value || '').replace(/\D/g, '').slice(-10);
+      const state = String(document.getElementById('ob-state')?.value || '27');
+      if (!company || !user) return toast('Enter Company Name and App User / Operator Name.', 'error');
+      this.state.profile = {
+        ...this.state.profile,
+        bizName: company,
+        gstin,
+        operatorName: user,
+        phone: mobile || this.state.profile.phone,
+        waNumber: mobile ? (mobile.length === 10 ? '91' + mobile : mobile) : this.state.profile.waNumber,
+        state: gstin.length >= 2 && STATE_MAP[gstin.slice(0,2)] ? gstin.slice(0,2) : state,
+        onboardingDone: true
+      };
+      this.save();
+      this.updateSidebarIdentity();
+      if (window.gstDesktop?.cloudPushProfile) {
+        await window.gstDesktop.cloudPushProfile({
+          businessName: company,
+          gstin,
+          appUserName: user,
+          appUserMobile: mobile,
+          appUserState: `${state} - ${STATE_MAP[state]?.name || ''}`,
+          waNumber: this.state.profile.waNumber || '',
+          onboardingDone: true
+        });
+      }
+      this.logCloud('onboarding_done', `Operator ${user} set up company ${company}${gstin ? ' [' + gstin + ']' : ''}`, 'success');
+      this.closeOnboardingOverlay();
+      this.render();
+      if (window.gstDesktop?.cloudSignIn && !(this.cloudStatus?.connected)) {
+        toast('Basic details saved! Complete Google Sign-In in the popup to activate this PC.', 'info');
+        window.gstDesktop.cloudSignIn();
+      } else {
+        toast(`Welcome ${user}! ${company} is ready.`, 'success');
+      }
     },
     applyTheme(mode) {
       const html = document.documentElement;
@@ -1659,6 +1740,7 @@
     navigate(t) {
       this.tab = t;
       if (this.pushCloudProfile) this.pushCloudProfile();
+      this.logCloud('tab_switch', `Opened ${t} tab`, 'info');
       this.renderNav();
       this.render();
       window.scrollTo({ top:0, behavior:'instant' });
@@ -2323,6 +2405,7 @@
       const idx = this.state.invoices.findIndex(x => x.id === inv.id);
       if (idx >= 0) this.state.invoices[idx] = inv; else this.state.invoices.unshift(inv);
       this.save(); this.closeModal(); this.render();
+      this.logCloud('invoice_saved', `Saved invoice ${inv.invNo} for ${inv.partyName}`, 'success');
       toast(`Invoice ${inv.invNo} saved`, 'success');
     },
     toggleInvStatus(id) {
@@ -3234,9 +3317,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
           <!-- Party Master List -->
           <div class="lg:col-span-5 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <h2 class="text-sm font-semibold">Party Master (${filtered.length})</h2>
-              <button onclick="app.openClientModal()" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">+ Add Party</button>
+              <div class="flex gap-1.5">
+                <button onclick="app.openBulkClientModal()" class="px-2.5 py-1.5 rounded border border-[var(--success)]/45 bg-[var(--success)]/15 text-[var(--success)] font-semibold">Bulk Import + ID/Pass</button>
+                <button onclick="app.openClientModal()" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">+ Add Party</button>
+              </div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${[['ALL','All'],['OPTIN','WA Opt-in'],['Customer','Customer'],['Supplier','Supplier'],['QRMP','QRMP']].map(([v,l]) => `<button onclick="app.clientFilter='${v}';app.renderClients(document.getElementById('main-view'))" class="px-2.5 py-1 rounded-full border ${this.clientFilter===v?'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent':'bg-[var(--background)] border-[var(--border)]'}">${l}</button>`).join('')}
@@ -3370,12 +3456,132 @@
           if (r?.creds) this.portalCreds = r.creds;
         });
       }
-      this.save(); this.closeModal(); this.render(); toast('Party Master updated', 'success');
+      this.save(); this.closeModal(); this.render(); this.logCloud(isEdit ? 'client_updated' : 'client_added', `${isEdit ? 'Updated' : 'Added'} client ${obj.name}${obj.gstin ? ' [' + obj.gstin + ']' : ''}`, 'success'); toast('Party Master updated', 'success');
     },
     toggleWAOptIn(id) {
       const c = this.state.clients.find(x => x.id === id);
       if (!c) return; c.waOptIn = !c.waOptIn; c.waOptInDate = c.waOptIn ? TODAY : '';
       this.save(); this.render(); toast(`${c.name}: WhatsApp ${c.waOptIn?'Opted IN':'Opted OUT'}`, 'info');
+    },
+    parseBulkClientsCSV(rawText) {
+      const lines = String(rawText || '').replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+      const parseRow = (line) => {
+        const out = []; let cur = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { if (q && line[i+1] === '"') { cur += '"'; i++; } else q = !q; }
+          else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const first = parseRow(lines[0]).map(x => x.toLowerCase());
+      const hasHeader = first.some(h => h.includes('name') || h.includes('gstin'));
+      const dataLines = hasHeader ? lines.slice(1) : lines;
+      const existingGstins = new Set(this.state.clients.map(c => String(c.gstin||'').toUpperCase()).filter(Boolean));
+      const rows = [];
+      for (const ln of dataLines) {
+        const cols = parseRow(ln);
+        const name = cols[0] || '';
+        if (!name) continue;
+        const gstin = String(cols[1] || '').toUpperCase().replace(/\s+/g, '');
+        const mobile = String(cols[2] || '').replace(/\D/g, '').slice(-10);
+        const email = cols[3] || '';
+        const stRaw = String(cols[4] || '').trim();
+        const state = gstin.length >= 2 && STATE_MAP[gstin.slice(0,2)] ? gstin.slice(0,2) : (STATE_MAP[stRaw] ? stRaw : '27');
+        const role = ['Customer','Supplier','Both'].includes(cols[5]) ? cols[5] : 'Customer';
+        const scheme = ['Monthly','QRMP','Composition'].includes(cols[6]) ? cols[6] : 'Monthly';
+        const waOptIn = !['no','false','0','n'].includes(String(cols[7] || 'yes').toLowerCase());
+        const portalUser = cols[8] || '';
+        const portalPass = cols[9] || '';
+        const check = gstin ? validateGSTIN(gstin) : { valid: true, reason: 'Unregistered' };
+        const isDup = gstin && existingGstins.has(gstin);
+        rows.push({ name, gstin, mobile, email, state, role, scheme, waOptIn, portalUser, portalPass, valid: check.valid && !isDup, warn: isDup ? 'Duplicate GSTIN' : (!check.valid ? check.reason : '') });
+      }
+      return rows;
+    },
+    downloadBulkClientTemplate() {
+      const sample = [
+        'Name,GSTIN,Mobile,Email,State,Role,Scheme,WAOptIn,PortalUsername,PortalPassword',
+        'Kiran Metals Pvt Ltd,27AABCU9603R1ZN,9820554433,accounts@kiranmetals.in,27,Customer,Monthly,Yes,kiran_gst,ChangeMe@123',
+        'Shree Sai Traders,24AAACR4849R1ZR,9898112233,sai@traders.in,24,Both,QRMP,Yes,saitraders_01,ChangeMe@456'
+      ].join('\n');
+      downloadBlob(new Blob([sample], { type: 'text/csv;charset=utf-8' }), 'GSTFlow_Bulk_Clients_Template.csv');
+      toast('Downloaded Bulk Client Template CSV!', 'success');
+    },
+    openBulkClientModal() {
+      this._bulkClientRows = [];
+      this.openModal('Bulk Import Clients + Encrypted Portal ID/Pass', `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--success)]/10 border border-[var(--success)]/30 leading-relaxed">
+            <strong>100% Local Security:</strong> Portal Usernames &amp; Passwords encrypt locally via <strong>Windows DPAPI</strong> (<code>portal-creds.enc.json</code>) and are <strong>NEVER</strong> sent to the cloud or stored in <code>localStorage</code>.
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer font-medium">
+              Upload CSV File
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="app.loadBulkClientFile(this.files[0])"/>
+            </label>
+            <button type="button" onclick="app.downloadBulkClientTemplate()" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 font-semibold">Download Template CSV</button>
+          </div>
+          <textarea id="bulk-client-csv" rows="6" oninput="app.previewBulkClients()" placeholder="Name,GSTIN,Mobile,Email,State,Role,Scheme,WAOptIn,PortalUsername,PortalPassword&#10;Apex Traders,27AABCU9603R1ZN,9820112233,apex@mail.in,27,Customer,Monthly,Yes,apex_user,Secret@123" class="w-full p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-[11px]"></textarea>
+          <div id="bulk-client-preview" class="max-h-56 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-[11px] text-[var(--muted-foreground)]">Paste CSV rows or upload a CSV file above to validate GSTINs &amp; preview masked credentials.</div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded border border-[var(--border)]">Cancel</button>
+            <button type="button" id="bulk-client-save-btn" onclick="app.saveBulkClients()" class="px-4 py-2 rounded bg-[var(--success)] text-[#02140e] font-bold">Import Clients</button>
+          </div>
+        </div>
+      `, true);
+    },
+    async loadBulkClientFile(file) {
+      if (!file) return;
+      const txt = await file.text();
+      const box = document.getElementById('bulk-client-csv');
+      if (box) { box.value = txt; this.previewBulkClients(); }
+    },
+    previewBulkClients() {
+      const txt = document.getElementById('bulk-client-csv')?.value || '';
+      const rows = this.parseBulkClientsCSV(txt);
+      this._bulkClientRows = rows;
+      const el = document.getElementById('bulk-client-preview');
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = 'No valid CSV rows detected yet.'; return; }
+      const validCnt = rows.filter(r => r.valid).length;
+      el.innerHTML = `<div class="font-semibold mb-1.5 text-[var(--foreground)]">Detected ${rows.length} row(s) • <span class="text-[var(--success)]">${validCnt} Ready</span></div>
+        <table class="w-full text-[10.5px]"><thead><tr class="text-left border-b border-[var(--border)]"><th class="p-1">Name</th><th class="p-1">GSTIN</th><th class="p-1">Mobile</th><th class="p-1">Portal ID</th><th class="p-1">Pass</th><th class="p-1">Status</th></tr></thead>
+        <tbody>${rows.map(r => `<tr class="border-b border-[var(--border)]/40">
+          <td class="p-1 font-medium">${esc(r.name)}</td>
+          <td class="p-1 font-mono">${esc(r.gstin||'Unreg')}</td>
+          <td class="p-1">${esc(r.mobile||'-')}</td>
+          <td class="p-1 font-mono">${esc(r.portalUser||'—')}</td>
+          <td class="p-1">${r.portalPass?'••••••':'—'}</td>
+          <td class="p-1 ${r.valid?'text-[var(--success)]':'text-[var(--warning)]'} font-semibold">${r.valid?'Ready':esc(r.warn)}</td>
+        </tr>`).join('')}</tbody></table>`;
+    },
+    async saveBulkClients() {
+      const rows = (this._bulkClientRows || []).filter(r => r.name);
+      if (!rows.length) return toast('Paste or upload at least 1 client row first.', 'warning');
+      let added = 0; let credsSaved = 0;
+      for (const r of rows) {
+        if (r.warn === 'Duplicate GSTIN') continue;
+        const id = uid('C');
+        this.state.clients.unshift({
+          id, name: r.name, gstin: r.gstin, mobile: r.mobile, email: r.email, state: r.state,
+          role: r.role, scheme: r.scheme, waOptIn: r.waOptIn, waOptInDate: r.waOptIn ? TODAY : '', notes: 'Bulk imported (v5.0)'
+        });
+        added++;
+        if (window.gstDesktop?.savePortalCred && (r.portalUser || r.portalPass)) {
+          const res = await window.gstDesktop.savePortalCred({ clientId: id, username: r.portalUser, password: r.portalPass });
+          if (res?.creds) this.portalCreds = res.creds;
+          credsSaved++;
+        }
+      }
+      this.save();
+      this.closeModal();
+      this.render();
+      this.logCloud('bulk_clients', `Bulk imported ${added} client(s)${credsSaved ? ` with ${credsSaved} encrypted portal login(s)` : ''}`, 'success');
+      toast(`Imported ${added} client(s)${credsSaved ? ` + ${credsSaved} encrypted portal login(s)` : ''}!`, 'success');
     },
     openClientWA(id) {
       this.waState.clientId = id; this.syncWAMessage(true); this.navigate('whatsapp');
@@ -3551,6 +3757,27 @@
                 </p>
               </div>
 
+              <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-semibold">Bulk WhatsApp Auto-Reminder Sender</div>
+                  <span class="px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)] font-bold text-[10px]">Safe 1-Click / API</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="bulk-wa-target" class="h-8 px-2 rounded bg-[var(--background)] border border-[var(--border)]">
+                    <option value="optin">All Opted-In Clients</option>
+                    <option value="overdue">Overdue Unfiled Only</option>
+                  </select>
+                  <select id="bulk-wa-tpl" class="h-8 px-2 rounded bg-[var(--background)] border border-[var(--border)]">
+                    ${WA_TEMPLATES.filter(t => t.id !== 'custom').map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="app.startBulkWADispatch()" class="flex-1 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Prepare Bulk Queue</button>
+                  <button type="button" onclick="app.dispatchNextBulkWA()" class="flex-1 py-2 rounded-lg bg-[var(--success)] text-[#02140e] font-bold">Next Client »</button>
+                </div>
+                <div id="bulk-wa-status" class="text-[11px] text-[var(--muted-foreground)]">${this.bulkWAQueue?.length ? `Queue: ${this.bulkWAIdx||0}/${this.bulkWAQueue.length} dispatched` : 'Ready — prepares safe sequential WA Web chats or sends via Meta Cloud API.'}</div>
+              </div>
+
               <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
                 <div class="font-semibold">Recent WhatsApp Prep Log</div>
                 <div class="space-y-1.5 max-h-36 overflow-y-auto">
@@ -3578,6 +3805,56 @@
     downloadSelectedWADocs() {
       if (!this.waState.selectedDocIds.length) return toast('Select at least 1 document first', 'warning');
       this.waState.selectedDocIds.forEach(id => this.downloadDoc(id));
+    },
+    startBulkWADispatch() {
+      const target = document.getElementById('bulk-wa-target')?.value || 'optin';
+      const tplId = document.getElementById('bulk-wa-tpl')?.value || 'gstr1_due';
+      const tpl = WA_TEMPLATES.find(t => t.id === tplId) || WA_TEMPLATES[0];
+      const lang = this.waState.lang || 'en';
+      const curPeriod = this.state.period || '2026-12';
+      let list = this.state.clients.filter(c => c.waOptIn && c.mobile);
+      if (target === 'overdue') {
+        list = list.filter(c => {
+          const fs = this.state.filingStatus || {};
+          return !fs[`${c.id}::${curPeriod}::GSTR1`] || !fs[`${c.id}::${curPeriod}::GSTR3B`];
+        });
+      }
+      if (!list.length) return toast('No matching opted-in clients with mobile numbers.', 'warning');
+      this.bulkWAQueue = list.map(c => ({
+        client: c,
+        tplName: tpl.name,
+        message: (tpl[lang] || tpl.en)
+          .replace(/\{ClientName\}/g, c.name || 'Sir/Madam')
+          .replace(/\{GSTIN\}/g, c.gstin || 'N/A')
+          .replace(/\{Period\}/g, monthLabel(curPeriod))
+          .replace(/\{Amount\}/g, 'As per returns')
+          .replace(/\{DueDate\}/g, this.waState.customDue || '2027-01-20')
+          .replace(/\{Docs\}/g, 'GST Return / Summary')
+          .replace(/\{BizName\}/g, this.state.profile.bizName || 'GSTFlow Pro')
+      }));
+      this.bulkWAIdx = 0;
+      const st = document.getElementById('bulk-wa-status');
+      if (st) st.textContent = `Prepared ${this.bulkWAQueue.length} client(s). Click "Next Client »" to dispatch one by one safely.`;
+      this.logCloud('wa_bulk_prepared', `Prepared bulk WA queue: ${this.bulkWAQueue.length} client(s) (${tpl.name})`, 'info');
+      toast(`Prepared ${this.bulkWAQueue.length} WhatsApp messages! Click "Next Client »"`, 'success');
+    },
+    async dispatchNextBulkWA() {
+      if (!this.bulkWAQueue?.length || this.bulkWAIdx >= this.bulkWAQueue.length) {
+        return toast('Queue complete! Prepare a new Bulk Queue above.', 'info');
+      }
+      const item = this.bulkWAQueue[this.bulkWAIdx++];
+      const digits = String(item.client.mobile || '').replace(/\D/g, '');
+      const phone = digits.length === 10 ? `91${digits}` : digits;
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(item.message)}`;
+      try { await navigator.clipboard.writeText(item.message); } catch {}
+      if (window.gstDesktop?.openWhatsApp) window.gstDesktop.openWhatsApp(url);
+      else window.open(url, '_blank', 'noopener');
+      this.state.waLogs.unshift({ id: uid('WL'), date: new Date().toISOString().slice(0,16).replace('T',' '), clientId: item.client.id, template: item.tplName + ' (Bulk)', lang: this.waState.lang, docName: '-' });
+      this.save();
+      const st = document.getElementById('bulk-wa-status');
+      if (st) st.textContent = `Dispatched ${this.bulkWAIdx}/${this.bulkWAQueue.length} — Last: ${item.client.name}`;
+      this.logCloud('wa_dispatch', `Bulk WA dispatched (${this.bulkWAIdx}/${this.bulkWAQueue.length}) to ${item.client.name}`, 'success');
+      toast(`Opened chat for ${item.client.name} (${this.bulkWAIdx}/${this.bulkWAQueue.length}) — press Enter!`, 'success');
     },
     logWAShare() {
       const tpl = WA_TEMPLATES.find(t => t.id === this.waState.templateId);
@@ -4096,8 +4373,28 @@
                     <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" id="cfg-free-autowa" checked onchange="app.saveFreeToggle('freeAutoOpenWA',this.checked)"/> Auto-open WhatsApp chat after downloading 2B / 3B / Challan</label>
                     <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" id="cfg-free-remind" checked onchange="app.saveFreeToggle('freeAutoRemindUnfiled',this.checked)"/> Auto-queue WA reminder if verified return is Pending</label>
                   </div>
-                  <div class="text-[10.5px] text-[var(--muted-foreground)]">Every downloaded <strong>GSTR-1, GSTR-2B, GSTR-3B &amp; Challan</strong> is automatically renamed &amp; saved to <code>Documents\GSTFlowPro\Clients\&lt;ClientName&gt;\&lt;Type&gt;\</code>. Portal ID/Pass stays encrypted locally on this PC only.</div>
+                  <div class="text-[10.5px] text-[var(--muted-foreground)]">Every downloaded <strong>GSTR-1, GSTR-2B, GSTR-3B &amp; Challan</strong> is automatically renamed &amp; saved to <code>Documents\\GSTFlowPro\\Clients\\&lt;ClientName&gt;\\&lt;Type&gt;\\</code>. Portal ID/Pass stays encrypted locally on this PC only.</div>
                 </div>
+              </div>
+              <div class="mt-2 pt-3 border-t border-[var(--border)]/70 relative z-10 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-xs text-[var(--foreground)]">Full-Year (FY) Bulk GSTR-3B &amp; GSTR-2B Downloader <span class="text-[var(--success)]">(Current Period Default)</span></div>
+                    <div class="text-[10.5px] text-[var(--muted-foreground)]">Uses Official GSP REST API loop when configured, or launches Assisted 12-Month Portal Queue with live <code>Apr..Mar</code> check-off strip!</div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="fy-bulk-select" class="h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+                      <option value="CURRENT">Current Period (${esc(this.state.period)})</option>
+                      <option value="2026-27">Full FY 2026-27 (Apr–Mar)</option>
+                      <option value="2025-26">Full FY 2025-26 (Apr–Mar)</option>
+                      <option value="2024-25">Full FY 2024-25 (Apr–Mar)</option>
+                    </select>
+                    <button type="button" onclick="app.runFYBulkDownload('${pc?.id||''}','gstr3b')" class="h-8 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Download GSTR-3B</button>
+                    <button type="button" onclick="app.runFYBulkDownload('${pc?.id||''}','gstr2b')" class="h-8 px-3 rounded-lg bg-[var(--success)] text-[#02140e] font-bold">Download GSTR-2B</button>
+                    <button type="button" onclick="app.openBulkClientModal()" class="h-8 px-3 rounded-lg border border-[var(--success)]/50 bg-[var(--success)]/15 text-[var(--success)] hover:bg-[var(--success)]/25 font-semibold">Bulk Add Clients</button>
+                  </div>
+                </div>
+                <div id="fy-progress-bar" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] space-y-1"></div>
               </div>
             </div>`;
           })()}
@@ -4212,6 +4509,42 @@
         </div>
       `;
       this.loadDesktopAutomation();
+    },
+    updateFYProgressUI(q) {
+      const box = document.getElementById('fy-progress-bar');
+      if (!box) return;
+      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const total = q.total || (q.months ? q.months.length : 12);
+      const done = q.doneCount ?? q.index ?? (q.months ? q.months.filter(m => m.done).length : 0);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="flex justify-between font-semibold"><span>${esc((q.kind||'').toUpperCase())} • FY ${esc(q.fy||'')} • ${esc(q.clientName||'')}</span><span class="text-[var(--success)]">${done}/${total} (${pct}%)</span></div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div style="width:${pct}%;background:linear-gradient(90deg,#4ade80,#22d3ee);height:100%;transition:width 0.35s ease"></div></div>`;
+    },
+    async runFYBulkDownload(clientId, kind) {
+      const selFY = document.getElementById('fy-bulk-select')?.value || 'CURRENT';
+      const client = this.state.clients.find(c => c.id === clientId) || this.state.clients[0];
+      if (!client) return toast('Add a client first.', 'warning');
+      if (selFY === 'CURRENT') {
+        return this.instantRunClient(client.id, kind);
+      }
+      if (!window.gstDesktop?.fetchFullYearDoc) {
+        this.updateFYProgressUI({ kind, fy: selFY, clientName: client.name, total: 9, doneCount: 0 });
+        return toast(`Install Windows EXE v5.0 to run Full-Year FY ${selFY} ${kind.toUpperCase()} download automatically.`, 'info');
+      }
+      toast(`Starting FY ${selFY} ${kind.toUpperCase()} download for ${client.name}...`, 'info');
+      const r = await window.gstDesktop.fetchFullYearDoc({ kind, client, fy: selFY });
+      if (r?.needsConfig) {
+        const qRes = await window.gstDesktop.startFYQueue({ kind, clientId: client.id, fy: selFY });
+        if (qRes?.queue) this.updateFYProgressUI(qRes.queue);
+        toast(`Opened GST Portal with 12-month ${kind.toUpperCase()} FY ${selFY} checklist!`, 'success');
+      } else if (r?.ok) {
+        this.logCloud(`fy_${kind}_bulk`, `Downloaded ${r.saved}/${r.total} FY ${selFY} ${kind.toUpperCase()} for ${client.name}`, 'success');
+        toast(`Downloaded ${r.saved}/${r.total} months of ${kind.toUpperCase()} FY ${selFY}!`, 'success');
+        this.loadDesktopAutomation();
+      } else {
+        toast(r?.message || 'FY download failed.', 'warning');
+      }
     },
     setClientAuto(cid, key, val) {
       const c = this.state.clients.find(x => x.id === cid); if (!c) return;
@@ -4653,7 +4986,7 @@
           <!-- Windows EXE Build Support -->
           <div class="lg:col-span-6 rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v4.3.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
+              <div><h2 class="text-sm font-semibold">PC Download &amp; Windows EXE Build Support</h2><div class="text-[11px] text-[var(--muted-foreground)]">GSTFlow Pro v5.0.0 • <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong></div></div>
               <span class="px-2 py-0.5 rounded-full font-semibold ${isExe?'bg-[var(--success)]/15 text-[var(--success)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${isExe?'Running as EXE':'Ready to Download'}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4687,44 +5020,27 @@
               <button onclick="app.downloadWinKitFile('build-windows.bat')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">build-windows.bat</button>
               <button onclick="app.downloadWinKitFile('BUILD_WINDOWS_EXE.md')" class="px-2.5 py-1.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Guide (.md)</button>
             </div>
-            <div class="mt-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-sm flex items-center gap-2">${ic('phone','w-4 h-4 text-[var(--primary)]')}<span>Default Cloud Auto-Connect (4G/5G &amp; Wi-Fi)</span></div>
-                <span id="cloud-hub-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success)]/15 text-[var(--success)]">Built-In Default</span>
+            <div class="mt-3 p-4 rounded-xl border border-[var(--success)]/35 bg-[var(--background)] space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="font-semibold text-sm flex items-center gap-2">${ic('shield-check','w-4 h-4 text-[var(--success)]')}<span>Always-On Admin Sync (Managed)</span></div>
+                <span id="cloud-hub-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success)]/15 text-[var(--success)]">Active • Always On</span>
               </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">This PC app and the <strong>GSTFlow Admin Android APK v4.3</strong> are <strong>connected by default</strong> — zero manual URL or tunnel setup required. Sign in once with Google to link this PC so mobile shows the active PC username &amp; company, lets you edit PC settings remotely, and supports 1-tap remote logout.</p>
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">Managed by <strong>Administrator (Ankit Patel)</strong>. Active company name, GSTIN, operator name, OS username, and live app activity sync automatically to the Admin Console over Wi-Fi, 4G, and 5G. Only the Administrator can remotely sign out or lock this PC session.</p>
               <div id="cloud-hub-details" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] space-y-1">
                 <div>Mobile Console URL: <strong class="font-mono text-[var(--link)] break-all">https://gstflow-admin-hub-926254607223.asia-southeast1.run.app</strong> <button type="button" onclick="copyText('https://gstflow-admin-hub-926254607223.asia-southeast1.run.app','Mobile Console URL copied!')" class="underline ml-1">Copy</button></div>
-                <div class="text-[var(--muted-foreground)]">Install Windows EXE v4.0 and click <strong>Sign in with Google</strong> once to activate live sync.</div>
+                <div class="text-[var(--muted-foreground)]">Syncing active company &amp; operator activity automatically on every launch.</div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="app.cloudLinkSignIn()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-[11px]">Sign in with Google (Link PC)</button>
-                <button type="button" onclick="app.cloudLinkSignOut()" class="px-3 py-1.5 rounded-lg border border-[var(--error)]/40 text-[var(--error)] hover:bg-[var(--error)]/10 font-medium text-[11px]">Sign Out PC</button>
+                <button type="button" onclick="app.cloudLinkSignIn()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-[11px]">Sign in / Re-Link Google</button>
+                <button type="button" onclick="app.openOnboardingOverlay(true)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Edit Setup Details</button>
                 <button type="button" onclick="app.setLockOverlay(true,'Preview lock screen — triggered locally.',true)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Preview Lock</button>
               </div>
-              <details class="pt-2 border-t border-[var(--border)]">
-                <summary class="cursor-pointer text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Optional Local Wi-Fi / Tunnel Fallback (Port 4877)</summary>
-                <div class="pt-2.5 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] text-[var(--muted-foreground)]">LAN Server Status</span>
-                    <span id="dev-admin-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">OFF</span>
-                  </div>
-                  <div id="dev-admin-details" class="text-[11px] space-y-1 font-mono">
-                    <div class="text-[var(--muted-foreground)] font-sans">Only needed if you want offline LAN-only control without internet.</div>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="app.toggleDevAdmin()" id="dev-admin-toggle" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium text-[11px]">Enable Wi-Fi Access</button>
-                    <button type="button" onclick="app.toggleTunnel4G()" id="dev-tunnel-toggle" class="px-2.5 py-1 rounded-lg bg-[var(--success)] text-white font-semibold text-[11px]">Enable 4G/5G Tunnel</button>
-                    <button type="button" onclick="app.regenDevPin()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Regenerate PIN</button>
-                  </div>
-                </div>
-              </details>
             </div>
             <div class="mt-3 p-3.5 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3" style="background:linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--background)), color-mix(in srgb, var(--chart-4, var(--warning)) 10%, var(--background)))">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, var(--chart-4, var(--warning)) 20%, transparent);color:var(--chart-4, var(--warning))">${ic('award','w-5 h-5')}</div>
                 <div>
-                  <div class="font-bold text-sm">GSTFlow Pro v4.3.0 — Liquid Glass Edition</div>
+                  <div class="font-bold text-sm">GSTFlow Pro v5.0.0 — Liquid Glass Edition</div>
                   <div class="text-[11px] text-[var(--muted-foreground)]">Crafted &amp; <strong class="text-[var(--foreground)]">Made by Ankit Patel</strong> • Icons: Lucide (MIT)</div>
                 </div>
               </div>
@@ -4816,16 +5132,10 @@
       }
     },
     async cloudLinkSignIn() {
-      if (!window.gstDesktop?.cloudSignIn) return toast('Run the Windows EXE v4.0 to link your PC via Google Sign-In.', 'info');
+      if (!window.gstDesktop?.cloudSignIn) return toast('Run the Windows EXE v5.0 to link your PC via Google Sign-In.', 'info');
       const res = await window.gstDesktop.cloudSignIn();
       if (res?.ok === false) toast(res.message || 'Unable to open Google Sign-In.', 'error');
-      else toast('Complete Google Sign-In in the popup window to link this PC!', 'info');
-    },
-    async cloudLinkSignOut() {
-      if (!window.gstDesktop?.cloudSignOut) return toast('Available inside Windows EXE v4.0.', 'info');
-      await window.gstDesktop.cloudSignOut();
-      toast('Signed out of GSTFlow Cloud on this PC.', 'info');
-      this.loadCloudHubUI();
+      else toast('Complete Google Sign-In in the popup window to activate this PC!', 'info');
     },
     async loadDevAdminUI() {
       if (!window.gstDesktop?.getAdminInfo) return;
@@ -4836,7 +5146,7 @@
       if (pill) { pill.textContent = ai.running ? 'LIVE (Port ' + ai.port + ')' : 'OFF'; pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (ai.running ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'); }
       const tBtn = document.getElementById('dev-tunnel-toggle');
       const tun = ai.tunnel || {};
-      if (btn) { btn.textContent = ai.enabled ? 'Disable Server' : 'Enable Wi-Fi Access'; btn.dataset.enabled = ai.enabled ? '1' : '0'; }
+      if (btn) { btn.textContent = 'Managed Active'; btn.dataset.enabled = ai.enabled ? '1' : '0'; }
       if (tBtn) {
         tBtn.textContent = tun.status==='online' ? 'Stop 4G/5G Tunnel' : tun.status==='downloading' ? 'Downloading tunnel...' : tun.status==='starting' ? 'Starting HTTPS...' : 'Enable 4G/5G (HTTPS)';
         tBtn.dataset.online = tun.status==='online' ? '1' : '0';
@@ -4888,7 +5198,7 @@
         operatorName:String(fd.get('operatorName')||'').trim(),
         waGreenBadge:!!fd.get('waGreenBadge')
       };
-      this.save(); this.pushCloudProfile(); this.updateSidebarIdentity(); this.render(); toast('Business profile saved & synced!', 'success');
+      this.save(); this.pushCloudProfile(); this.updateSidebarIdentity(); this.logCloud('settings_changed', `Updated company profile: ${this.state.profile.bizName} (Operator: ${this.state.profile.operatorName || '—'})`, 'info'); this.render(); toast('Business profile saved & synced!', 'success');
     },
     exportFullBackup() {
       downloadBlob(new Blob([JSON.stringify(this.state,null,2)], { type:'application/json' }), `GSTFlow_Full_Backup_${TODAY}.json`);
@@ -4902,7 +5212,7 @@
 @media(prefers-color-scheme:dark){:root{--background:#0b1120;--content:#0f172a;--card:#111827;--sidebar:#0d1424;--card-border:#1e293b;--border:#1e293b;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--primary:#3b82f6;--primary-foreground:#fff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--accent:#1e3a8a;--link:#60a5fa;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--chart-1:#3b82f6;--chart-2:#38bdf8;--chart-3:#2dd4bf;--chart-4:#fbbf24}}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}`;
       const pkg = JSON.stringify({
-        name:'gstflow-pro', version:'4.3.0',
+        name:'gstflow-pro', version:'5.0.0',
         description:'GSTFlow Pro — Offline India GST 2.0 Practice, Reconciliation, Document Vault & WhatsApp Desktop Suite',
         main:'main.js', author:'Ankit Patel', license:'MIT',
         scripts:{ start:'electron .', 'dist:win':'electron-builder --win nsis portable', 'dist:nsis':'electron-builder --win nsis', 'dist:portable':'electron-builder --win portable' },
@@ -5049,6 +5359,67 @@ contextBridge.exposeInMainWorld('gstDesktop', {
       <button id="dev-lock-preview-close" onclick="app.setLockOverlay(false)" class="hidden px-4 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">Exit Lock Preview</button>
     </div>
   </div>
+  <!-- First-Launch Onboarding & In-App Sign-In Gate (v5.0) -->
+  <div id="onboarding-overlay" class="fixed inset-0 z-[98] hidden items-center justify-center p-4 backdrop-blur-xl" style="background:rgba(3,9,14,0.92)">
+    <form onsubmit="app.submitOnboarding(event)" class="aurora-hero max-w-lg w-full rounded-3xl p-6 sm:p-7 space-y-4 shadow-2xl modal-enter border border-[var(--success)]/40 relative overflow-hidden">
+      <div class="liquid-glare"></div>
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center" style="background:linear-gradient(145deg,#042024,#073832 62%,#10b981);border:1px solid rgba(74,222,128,0.55)">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4l9 3.8v6.7c0 5.6-3.7 9.6-9 11.7-5.3-2.1-9-6.1-9-11.7V7.8L16 4z" stroke="#22d3ee" stroke-width="1.5" fill="rgba(16,185,129,0.2)"/>
+            <path d="M11 11.6l4.6 4.4-4.6 4.4M17.2 11.6l4.6 4.4-4.6 4.4" stroke="#a7f3d0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.14em] font-extrabold text-[var(--success)]">Made by Ankit Patel • v5.0</div>
+          <h2 class="text-lg font-extrabold leading-tight">Welcome to GSTFlow Pro</h2>
+        </div>
+      </div>
+      <p class="relative z-10 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        Enter your basic workspace details to continue. On the Windows PC app, Google Sign-In opens right inside the app right after saving.
+      </p>
+      <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <label class="sm:col-span-2 space-y-1">
+          <span class="font-semibold text-[var(--foreground)]">Company / Business Name *</span>
+          <input id="ob-company" required placeholder="e.g. Sharma Tax & Trade Co." style="background:var(--background);color:var(--foreground);border:1px solid var(--border)" class="w-full h-10 px-3 rounded-xl focus:border-[var(--success)] outline-none"/>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--foreground)]">App User / Operator Name *</span>
+          <input id="ob-user" required placeholder="e.g. Rahul Sharma" style="background:var(--background);color:var(--foreground);border:1px solid var(--border)" class="w-full h-10 px-3 rounded-xl focus:border-[var(--success)] outline-none"/>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--foreground)]">Mobile / WhatsApp Number</span>
+          <input id="ob-mobile" placeholder="e.g. 9820012345" style="background:var(--background);color:var(--foreground);border:1px solid var(--border)" class="w-full h-10 px-3 rounded-xl focus:border-[var(--success)] outline-none"/>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--foreground)]">Company GSTIN (Optional)</span>
+          <input id="ob-gstin" maxlength="15" placeholder="27AABCU9603R1ZN" style="background:var(--background);color:var(--foreground);border:1px solid var(--border)" class="w-full h-10 px-3 rounded-xl uppercase font-mono focus:border-[var(--success)] outline-none"/>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--foreground)]">State</span>
+          <select id="ob-state" style="background:var(--background);color:var(--foreground);border:1px solid var(--border)" class="w-full h-10 px-2.5 rounded-xl outline-none">
+            <option value="27">27 - Maharashtra</option>
+            <option value="24">24 - Gujarat</option>
+            <option value="07">07 - Delhi</option>
+            <option value="29">29 - Karnataka</option>
+            <option value="33">33 - Tamil Nadu</option>
+            <option value="08">08 - Rajasthan</option>
+            <option value="09">09 - Uttar Pradesh</option>
+            <option value="23">23 - Madhya Pradesh</option>
+            <option value="19">19 - West Bengal</option>
+          </select>
+        </label>
+      </div>
+      <div class="relative z-10 p-3 rounded-xl text-[11px] leading-relaxed text-[var(--foreground)]" style="border:1px solid rgba(34,211,238,0.38);background:rgba(34,211,238,0.10)">
+        <strong>Notice:</strong> This workspace is managed by <strong>Administrator (Ankit Patel)</strong>. Your active company, operator name, OS username, and app activity sync automatically with the Admin Console. Client GST Portal passwords stay encrypted strictly locally on this PC.
+      </div>
+      <div class="relative z-10 flex gap-2 pt-1">
+        <button id="ob-cancel-btn" type="button" onclick="app.closeOnboardingOverlay()" class="hidden px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:bg-[var(--secondary)]">Cancel</button>
+        <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[var(--success)] text-[#02140e] text-xs font-extrabold hover:opacity-90">Save Details &amp; Sign in with Google →</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Developer Remote Logout Overlay -->
   <div id="cloud-logout-overlay" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
     <div class="max-w-md w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-4 shadow-2xl modal-enter">
@@ -5058,7 +5429,7 @@ contextBridge.exposeInMainWorld('gstDesktop', {
       <div>
         <div class="text-[11px] uppercase tracking-[0.14em] font-bold" style="color:var(--chart-4, var(--warning))">Made by Ankit Patel</div>
         <h2 class="text-lg font-bold mt-1">PC Session Signed Out</h2>
-        <p id="cloud-logout-msg" class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">Your session was signed out remotely by the Developer (Ankit Patel).</p>
+        <p id="cloud-logout-msg" class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">Your session was signed out remotely by the Administrator (Ankit Patel).</p>
       </div>
       <button type="button" onclick="app.cloudLinkSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">Sign in with Google to Resume</button>
       <div class="text-[11px] text-[var(--muted-foreground)]">Your local GST data remains safely preserved on this PC.</div>

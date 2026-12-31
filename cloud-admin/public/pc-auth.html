@@ -31,11 +31,10 @@
 </head>
 <body>
   <div class="card">
-    <div class="sub">MADE BY ANKIT PATEL</div>
+    <div class="sub">MADE BY ANKIT PATEL • v5.0</div>
     <h1>Link This PC to GSTFlow Cloud</h1>
-    <p id="desc">Sign in once with Google to connect this Windows PC to your Mobile Developer Console by default over Wi-Fi, 4G, or 5G.</p>
+    <p id="desc">Sign in once with Google to activate this Windows PC. Your active company, operator name, and app activity sync automatically with the Administrator Console (Ankit Patel) over Wi-Fi, 4G, or 5G.</p>
     <button id="btnSignIn" class="btn" type="button">Sign in with Google</button>
-    <button id="btnSignOut" class="btn btn-dark" type="button" style="display:none;">Sign Out</button>
     <div id="status" class="status"></div>
     <div id="err" class="err"></div>
   </div>
@@ -49,10 +48,36 @@
     const statusEl = document.getElementById('status');
     const errEl = document.getElementById('err');
     const btnIn = document.getElementById('btnSignIn');
-    const btnOut = document.getElementById('btnSignOut');
     let auth = null;
     let hbTimer = null;
+    let actTimer = null;
     let latestState = null;
+    let activityQueue = [];
+
+    async function flushActivity(user) {
+      if (!user || !activityQueue.length || !window.gstCloudBridge) return;
+      const batch = activityQueue.splice(0, 10);
+      try {
+        const snapshot = latestState || await window.gstCloudBridge.getSnapshot();
+        const token = await user.getIdToken();
+        const res = await fetch('/api/pc/activity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({
+            deviceId: snapshot.deviceId,
+            osUsername: snapshot.osUsername,
+            companyName: snapshot.activeCompanyName || snapshot.businessName || '',
+            events: batch
+          })
+        });
+        if (!res.ok) {
+          if (res.status >= 500) activityQueue.unshift(...batch);
+        }
+      } catch {
+        activityQueue.unshift(...batch);
+        if (activityQueue.length > 50) activityQueue.length = 50;
+      }
+    }
 
     async function sendBridgeEvent(user, eventKind = 'heartbeat') {
       if (!user || !window.gstCloudBridge) return;
@@ -107,6 +132,7 @@
             })
           }).catch(() => {});
         }
+        if (data.sessionStatus === 'active') await flushActivity(user);
       } catch (err) {
         window.gstCloudBridge.reportStatus({ connected: false, error: err.message });
       }
@@ -122,6 +148,15 @@
           latestState = snap;
           if (auth.currentUser) sendBridgeEvent(auth.currentUser, 'heartbeat');
         });
+        if (window.gstCloudBridge.onPushActivity) {
+          window.gstCloudBridge.onPushActivity((ev) => {
+            if (!ev || !ev.message) return;
+            activityQueue.push(ev);
+            if (activityQueue.length > 50) activityQueue.shift();
+            clearTimeout(actTimer);
+            actTimer = setTimeout(() => { if (auth.currentUser) flushActivity(auth.currentUser); }, 800);
+          });
+        }
         window.gstCloudBridge.onRequestSignOut(async () => {
           if (auth.currentUser) {
             try {
@@ -142,21 +177,19 @@
         clearInterval(hbTimer);
         if (!user) {
           btnIn.style.display = 'block';
-          btnOut.style.display = 'none';
-          statusEl.textContent = 'Not signed in.';
+          statusEl.textContent = 'Sign in required to link this PC.';
           if (window.gstCloudBridge) {
             window.gstCloudBridge.reportStatus({ connected: false, sessionStatus: 'signed_out', email: '', displayName: '' });
           }
           return;
         }
         btnIn.style.display = 'none';
-        btnOut.style.display = 'block';
-        statusEl.textContent = `Connected as ${user.email}`;
+        statusEl.textContent = `Always-on Admin Sync Active • ${user.email}`;
         if (window.gstCloudBridge) {
           await sendBridgeEvent(user, isBridge ? 'heartbeat' : 'signin');
           hbTimer = setInterval(() => sendBridgeEvent(user, 'heartbeat'), 15000);
           if (!isBridge) {
-            setTimeout(() => window.gstCloudBridge.closeAuthWindow(), 900);
+            setTimeout(() => window.gstCloudBridge.closeAuthWindow(), 800);
           }
         }
       });
@@ -170,10 +203,6 @@
         } catch (err) {
           errEl.textContent = err.message || 'Sign-in failed.';
         }
-      });
-
-      btnOut.addEventListener('click', async () => {
-        await signOut(auth);
       });
     }
 

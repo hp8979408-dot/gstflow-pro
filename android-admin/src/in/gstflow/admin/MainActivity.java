@@ -66,13 +66,13 @@ public class MainActivity extends Activity {
         titleWrap.setLayoutParams(twLp);
 
         TextView title = new TextView(this);
-        title.setText("GSTFlow Admin v4.3");
+        title.setText("GSTFlow Admin v5.0");
         title.setTextColor(Color.parseColor("#f1f5f9"));
-        title.setTextSize(14.5f);
+        title.setTextSize(15f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
 
         subtitleView = new TextView(this);
-        subtitleView.setText("Made by Ankit Patel • Auto-Connected");
+        subtitleView.setText("Made by Ankit Patel • Always-On Sync");
         subtitleView.setTextColor(Color.parseColor("#4ade80"));
         subtitleView.setTextSize(10.5f);
         titleWrap.addView(title);
@@ -81,13 +81,13 @@ public class MainActivity extends Activity {
         Button btnChrome = makeBarButton("Chrome", "#059669");
         btnChrome.setOnClickListener(v -> openExternalBrowser(getActiveUrl()));
 
-        Button btnServer = makeBarButton("Server", "#1e3a8a");
+        Button btnServer = makeBarButton("Server", "#0e7490");
         LinearLayout.LayoutParams srvLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         srvLp.leftMargin = dp(6);
         btnServer.setLayoutParams(srvLp);
         btnServer.setOnClickListener(v -> showServerDialog());
 
-        Button btnReload = makeBarButton("↻", "#172136");
+        Button btnReload = makeBarButton("↻", "#102a30");
         LinearLayout.LayoutParams rlLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         rlLp.leftMargin = dp(6);
         btnReload.setLayoutParams(rlLp);
@@ -101,11 +101,15 @@ public class MainActivity extends Activity {
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3)));
         progressBar.setMax(100);
+        try {
+            progressBar.getProgressDrawable().setColorFilter(Color.parseColor("#4ade80"), android.graphics.PorterDuff.Mode.SRC_IN);
+        } catch (Exception ignored) {}
         progressBar.setVisibility(View.GONE);
 
         webView = new WebView(this);
         webView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         webView.setBackgroundColor(Color.parseColor("#03090e"));
+        webView.setAlpha(0f);
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -150,10 +154,10 @@ public class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
-                // Open Google OAuth pages in system Chrome because Google blocks embedded WebViews
+                // Google blocks OAuth inside embedded WebViews; open in Chrome once (tip: Add to Home Screen for full-screen standalone app)
                 if (host.contains("accounts.google.com") || host.contains("oauth")) {
                     openExternalBrowser(getActiveUrl());
-                    Toast.makeText(MainActivity.this, "Opening in Chrome for Google Sign-In.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Google Sign-In requires Chrome. Tip: tap ⋮ → Add to Home Screen!", Toast.LENGTH_LONG).show();
                     return true;
                 }
                 return !(scheme != null && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https")));
@@ -163,6 +167,7 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     loadFailed = true;
+                    view.animate().alpha(1f).setDuration(260).start();
                     view.loadUrl(OFFLINE_URL);
                     Toast.makeText(MainActivity.this, "Cannot reach Cloud Hub — check internet connection.", Toast.LENGTH_SHORT).show();
                 }
@@ -170,9 +175,10 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                view.animate().alpha(1f).setDuration(320).start();
                 if (!loadFailed && url != null && !url.startsWith("file:")) {
                     boolean isDef = getActiveUrl().equals(DEFAULT_CLOUD_URL);
-                    subtitleView.setText((isDef ? "Cloud Live" : "Custom Server") + " • Made by Ankit Patel");
+                    subtitleView.setText((isDef ? "Cloud Live v5.0" : "Custom Server") + " • Made by Ankit Patel");
                 }
             }
         });

@@ -3,266 +3,389 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a101d" />
-  <title>GSTFlow Admin — Made by Ankit Patel</title>
+  <meta name="theme-color" content="#030d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GSTFlow Admin v5.0 — Made by Ankit Patel</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icon.png" />
   <style>
     :root {
       --bg: #03090e;
-      --bg-elev: rgba(6, 20, 26, 0.85);
-      --card: rgba(7, 22, 28, 0.72);
-      --card-2: rgba(10, 36, 40, 0.78);
-      --border: rgba(148, 163, 184, 0.16);
-      --gold: #4ade80;
-      --gold-soft: rgba(74, 222, 128, 0.16);
-      --blue: #22d3ee;
+      --bg-elev: rgba(6, 22, 28, 0.72);
+      --card: rgba(7, 25, 32, 0.62);
+      --card-2: rgba(11, 40, 46, 0.72);
+      --border: rgba(148, 210, 200, 0.16);
+      --border-hi: rgba(74, 222, 128, 0.42);
       --emerald: #10b981;
+      --mint: #4ade80;
+      --cyan: #22d3ee;
       --amber: #f59e0b;
       --rose: #f43f5e;
+      --violet: #a78bfa;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overflow-x: hidden; max-width: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(600px 320px at 90% -10%, rgba(74, 222, 128, 0.24), transparent 65%),
-        radial-gradient(620px 360px at -10% 0%, rgba(34, 211, 238, 0.22), transparent 65%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 36px;
+      padding-bottom: 42px;
+      position: relative;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+    body::before {
+      background:
+        radial-gradient(ellipse 68% 46% at 14% 12%, rgba(16, 185, 129, 0.28), transparent 60%),
+        radial-gradient(ellipse 64% 48% at 88% 22%, rgba(34, 211, 238, 0.24), transparent 62%),
+        radial-gradient(ellipse 58% 48% at 52% 90%, rgba(14, 165, 233, 0.18), transparent 60%);
+      filter: blur(48px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+    body::after {
+      background:
+        radial-gradient(circle 36vmax at 82% 82%, rgba(74, 222, 128, 0.18), transparent 62%),
+        radial-gradient(circle 28vmax at 22% 76%, rgba(16, 185, 129, 0.14), transparent 62%);
+      filter: blur(60px);
+      animation: auroraDrift 22s ease-in-out infinite alternate-reverse;
+      z-index: -1;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      50% { transform: translate3d(2%, 2%, 0) scale(1.06); }
+      100% { transform: translate3d(-1%, 3%, 0) scale(1.02); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    @keyframes radarRing {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .glass {
+      background: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.025) 45%, rgba(34,211,238,0.05) 100%), var(--card);
+      backdrop-filter: blur(26px) saturate(205%);
+      -webkit-backdrop-filter: blur(26px) saturate(205%);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(74,222,128,0.16), 0 18px 46px -20px rgba(0,0,0,0.72);
     }
     .header {
-      position: sticky; top: 0; z-index: 40;
+      position: sticky; top: 10px; z-index: 40;
+      margin: 10px 10px 0 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 16px;
-      background: rgba(8, 14, 27, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 20px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(145deg, #041a1d, #06302a 70%, #10b981);
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(145deg, #042024, #073832 62%, #10b981);
       border: 1px solid rgba(74, 222, 128, 0.58);
       display: grid; place-items: center;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(16, 185, 129, 0.28);
+      animation: floatSlow 5.5s ease-in-out infinite;
     }
-    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; }
-    .brand .sub { font-size: 10.5px; color: var(--gold); font-weight: 600; letter-spacing: 0.3px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; display: flex; align-items: center; gap: 6px; }
+    .ver-badge {
+      font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(74,222,128,0.22), rgba(34,211,238,0.22));
+      border: 1px solid rgba(74,222,128,0.45); color: #86efac;
+    }
+    .brand .sub { font-size: 10.5px; color: var(--mint); font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      border: 1px solid var(--border); background: rgba(15, 26, 49, 0.85); color: var(--muted);
+      padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(6, 20, 26, 0.72); color: var(--muted);
+      white-space: nowrap;
     }
-    .pill.live { color: #34d399; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
-    .pill.warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); }
-    .pill.off { color: #fb7185; border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.12); }
-    .dot { width: 7px; height: 7px; border-radius: 99px; background: currentColor; }
-    .pill.live .dot { box-shadow: 0 0 8px #34d399; animation: pulse 1.8s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .container { max-width: 820px; margin: 0 auto; padding: 14px 14px 24px; }
+    .pill.live { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.14); }
+    .pill.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.13); }
+    .pill.off { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.13); }
+    .pill.cyan { color: #67e8f9; border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.12); }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: currentColor; position: relative; flex-shrink: 0; }
+    .pill.live .dot { box-shadow: 0 0 8px #34d399; animation: pulseDot 1.8s infinite; }
+    .radar-dot { position: relative; width: 9px; height: 9px; display: inline-block; flex-shrink: 0; }
+    .radar-dot::before { content: ""; position: absolute; inset: 0; border-radius: 99px; background: #34d399; }
+    .radar-dot::after { content: ""; position: absolute; inset: 0; border-radius: 99px; border: 2px solid #34d399; animation: radarRing 1.9s ease-out infinite; }
+    .container { max-width: 880px; margin: 0 auto; padding: 14px 12px 26px; }
     .hero-card {
-      background: linear-gradient(145deg, rgba(15, 26, 49, 0.96), rgba(9, 16, 30, 0.96));
-      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-      margin-bottom: 14px; animation: fadeUp 0.35s ease;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      border-radius: 22px; padding: 18px; margin-bottom: 13px;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stagger-1 { animation-delay: 0.04s; }
+    .stagger-2 { animation-delay: 0.09s; }
+    .stagger-3 { animation-delay: 0.14s; }
+    .stagger-4 { animation-delay: 0.19s; }
+    .preview-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0 16px;
+    }
+    .preview-tile {
+      padding: 11px 12px; border-radius: 15px;
+      background: rgba(4, 18, 22, 0.56);
+      border: 1px solid rgba(148, 210, 200, 0.14);
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .preview-tile b { display: block; font-size: 12px; color: #ecfdf5; margin-top: 4px; }
+    .preview-tile small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .orb-wrap {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .health-ring {
+      width: 66px; height: 66px; flex-shrink: 0; position: relative;
+      display: grid; place-items: center;
+    }
+    .health-ring svg { transform: rotate(-90deg); width: 66px; height: 66px; }
+    .health-ring .ring-val {
+      position: absolute; font-size: 12.5px; font-weight: 800; color: #ecfdf5; text-align: center; line-height: 1;
+    }
+    .health-ring .ring-val small { display: block; font-size: 8px; color: var(--mint); margin-top: 2px; font-weight: 700; letter-spacing: 0.3px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 13px; }
     @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-      animation: fadeUp 0.3s ease;
+      border-radius: 17px; padding: 12px;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; }
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding: 5px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
-      margin-bottom: 14px;
+    .kpi:hover { transform: translateY(-2px); border-color: rgba(74,222,128,0.34); }
+    .kpi .lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.2px; }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 3px; letter-spacing: -0.5px; }
+    .kpi .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .tabs-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 13px;
+      overflow: hidden;
+    }
+    .tab-pill {
+      position: absolute;
+      top: 5px; bottom: 5px; left: 5px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(34, 211, 238, 0.26));
+      border: 1px solid rgba(74, 222, 128, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 6px 16px -6px rgba(16,185,129,0.45);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
     }
     .tab-btn {
-      border: 0; border-radius: 10px; padding: 9px 8px; font-size: 12px; font-weight: 700;
-      color: var(--muted); background: transparent; cursor: pointer; transition: all 0.2s;
+      position: relative; z-index: 1;
+      border: 0; border-radius: 11px; padding: 9px 4px;
+      font-size: 11px; font-weight: 700;
+      color: var(--muted); background: transparent; cursor: pointer;
+      transition: color 0.2s ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(212, 175, 55, 0.16));
-      color: #fff; border: 1px solid rgba(74, 222, 128, 0.42);
+    .tab-btn.active { color: #ffffff; }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px;
+    }
+    .search-inp {
+      flex: 1; min-width: 170px; height: 38px; padding: 0 13px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(4, 18, 22, 0.72); color: #f1f5f9; font-size: 12.5px; outline: none;
+    }
+    .search-inp:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(74,222,128,0.12); }
+    .chip {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(6, 22, 28, 0.68); color: var(--muted);
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .chip.active {
+      color: #02140e;
+      background: linear-gradient(135deg, #4ade80, #22d3ee);
+      border-color: transparent;
+      box-shadow: 0 6px 16px -6px rgba(74,222,128,0.5);
     }
     .pc-card {
-      background: linear-gradient(160deg, var(--card), #0b1426);
-      border: 1px solid var(--border); border-radius: 18px; padding: 15px;
-      margin-bottom: 12px; animation: fadeUp 0.3s ease;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, border-color 0.25s ease;
     }
-    .pc-card.online { border-color: rgba(16, 185, 129, 0.38); }
-    .pc-card.logged-out { border-color: rgba(244, 63, 94, 0.35); opacity: 0.9; }
+    .pc-card:hover { transform: translateY(-2px); }
+    .pc-card.online { border-color: rgba(52, 211, 153, 0.42); }
+    .pc-card.logged-out { border-color: rgba(244, 63, 94, 0.38); opacity: 0.92; }
     .pc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .pc-name { font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .pc-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .pc-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .info-box {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      background: rgba(5, 10, 20, 0.55); border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 11px;
+      background: rgba(3, 13, 18, 0.62); border: 1px solid rgba(148, 210, 200, 0.14);
+      border-radius: 13px; padding: 10px 12px; margin-bottom: 10px;
     }
     @media (max-width: 480px) { .info-box { grid-template-columns: 1fr; } }
-    .info-item .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); font-weight: 700; }
-    .info-item .v { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
-    .info-item .s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .info-item .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--mint); font-weight: 800; }
+    .info-item .v { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-word; }
+    .info-item .s { font-size: 10.5px; color: var(--muted); margin-top: 1px; word-break: break-word; }
+    .last-action {
+      display: flex; align-items: center; gap: 8px; padding: 8px 11px;
+      border-radius: 11px; margin-bottom: 10px;
+      background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.22);
+      font-size: 11.5px; color: #cffafe;
+    }
+    .last-action b { color: #67e8f9; font-weight: 800; }
     .mini-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
     .ms {
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 10px; padding: 7px 6px; text-align: center;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(148, 210, 200, 0.12);
+      border-radius: 11px; padding: 7px 5px; text-align: center;
     }
     .ms b { display: block; font-size: 14px; }
     .ms span { font-size: 9.5px; color: var(--muted); font-weight: 600; }
-    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    @media (max-width: 440px) { .btn-row-3 { grid-template-columns: repeat(2, 1fr); } }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border-radius: 11px; border: 1px solid var(--border);
-      padding: 10px 12px; font-size: 12px; font-weight: 700; color: #f8fafc;
-      background: var(--card-2); cursor: pointer; transition: transform 0.12s, background 0.18s;
+      border-radius: 12px; border: 1px solid var(--border);
+      padding: 10px 11px; font-size: 12px; font-weight: 700; color: #f8fafc;
+      background: var(--card-2); cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.2s ease;
       text-decoration: none;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: rgba(96, 165, 250, 0.45); }
-    .btn-gold { background: linear-gradient(135deg, #10b981, #06b6d4); border-color: rgba(212, 175, 55, 0.55); color: #fff; }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-    .btn-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
-    .btn-danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0e7490); border-color: rgba(56, 189, 248, 0.42); }
+    .btn-gold {
+      background: linear-gradient(135deg, #4ade80, #22d3ee);
+      border-color: rgba(134, 239, 172, 0.6); color: #02140e;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.45), 0 8px 20px -8px rgba(16,185,129,0.55);
+    }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.48); color: #6ee7b7; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .btn-danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.48); color: #fda4af; }
     .btn-full { grid-column: 1 / -1; }
     .btn-google {
-      width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
-      background: #ffffff; color: #0f172a; font-size: 14px; font-weight: 700;
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.3);
+      background: linear-gradient(180deg, #ffffff 0%, #e6fffa 100%);
+      color: #042f2e; font-size: 14px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 #fff, 0 12px 28px -8px rgba(74, 222, 128, 0.45);
+      transition: transform 0.14s ease;
     }
-    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+    .btn-google:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
     .log-item {
-      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
-      background: rgba(15, 26, 49, 0.72); border: 1px solid var(--border);
-      font-size: 12px;
+      padding: 11px 13px; border-radius: 14px; margin-bottom: 8px;
+      background: rgba(6, 22, 28, 0.72); border: 1px solid var(--border);
+      font-size: 12px; animation: fadeSlideUp 0.28s ease both;
     }
-    .log-item .t { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
+    .log-item .t { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
     .log-item.success { border-left: 3px solid var(--emerald); }
     .log-item.warning { border-left: 3px solid var(--amber); }
     .log-item.error { border-left: 3px solid var(--rose); }
-    .log-item.info { border-left: 3px solid var(--blue); }
-    .field { margin-bottom: 12px; }
+    .log-item.info { border-left: 3px solid var(--cyan); }
+    .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .field input[type="text"], .field input[type="number"], .field textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      background: #060d1b; border: 1px solid var(--border); color: var(--text); font-size: 13px;
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      background: rgba(3, 13, 18, 0.85); border: 1px solid var(--border); color: var(--text); font-size: 13px; outline: none;
     }
-    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field input:focus, .field textarea:focus { border-color: var(--mint); }
     .switch-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 12px; background: rgba(5, 10, 20, 0.5); border: 1px solid var(--border);
-      border-radius: 11px; margin-bottom: 8px;
+      padding: 10px 12px; background: rgba(3, 13, 18, 0.56); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px;
     }
-    .switch-row span { font-size: 12.5px; font-weight: 600; }
+    .switch-row span { font-size: 12.5px; font-weight: 700; }
     .switch-row small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
-    input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--gold); flex-shrink: 0; }
+    input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--mint); flex-shrink: 0; }
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 80;
-      background: rgba(2, 6, 14, 0.8); backdrop-filter: blur(6px);
+      background: rgba(2, 8, 12, 0.82); backdrop-filter: blur(8px);
       display: none; align-items: flex-end; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
     @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
     .modal {
-      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
-      background: #0d172c; border: 1px solid rgba(74, 222, 128, 0.42);
-      border-radius: 20px; padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      width: 100%; max-width: 490px; max-height: 88vh; overflow-y: auto;
+      background: #071920; border: 1px solid rgba(74, 222, 128, 0.44);
+      border-radius: 22px; padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      animation: fadeSlideUp 0.25s ease;
     }
     .modal h3 { margin: 0 0 4px; font-size: 16px; }
     .modal .sub { font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
     .alert {
-      padding: 10px 12px; border-radius: 11px; font-size: 12px; margin-bottom: 12px;
-      border: 1px solid rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); color: #fecdd3;
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 12px;
+      border: 1px solid rgba(244, 63, 94, 0.48); background: rgba(244, 63, 94, 0.14); color: #fecdd3;
+    }
+    .info-banner {
+      padding: 10px 12px; border-radius: 12px; font-size: 11.5px; margin-top: 12px;
+      border: 1px solid rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.09); color: #cffafe; line-height: 1.45;
     }
     .toast {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 100;
-      background: #0f172a; border: 1px solid var(--gold); color: #fff;
-      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); display: none; max-width: 92vw; text-align: center;
+      background: #062126; border: 1px solid var(--mint); color: #ecfdf5;
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6); display: none; max-width: 92vw; text-align: center;
     }
-    .toast.show { display: block; animation: fadeUp 0.2s ease; }
+    .toast.show { display: block; animation: fadeSlideUp 0.22s ease; }
     .empty {
       text-align: center; padding: 28px 16px; color: var(--muted);
-      border: 1px dashed var(--border); border-radius: 16px; background: rgba(15, 26, 49, 0.4);
+      border: 1px dashed rgba(148, 210, 200, 0.28); border-radius: 18px;
+      background: rgba(6, 22, 28, 0.42);
     }
-    .footer-tag {
-      text-align: center; margin-top: 18px; font-size: 11px; color: var(--muted);
+    .shimmer-bar {
+      height: 10px; border-radius: 99px; margin: 10px auto 0; max-width: 180px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(74,222,128,0.22) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 220% 100%;
+      animation: shimmer 2.2s linear infinite;
     }
-    .footer-tag strong { color: var(--gold); }
+    .footer-tag { text-align: center; margin-top: 20px; font-size: 11px; color: var(--muted); }
+    .footer-tag strong { color: var(--mint); }
     .hidden { display: none !important; }
-
-    @keyframes auroraMob {
-      0%, 100% { transform: translate(-6%, -4%) rotate(-8deg) scale(1); }
-      50% { transform: translate(6%, 5%) rotate(4deg) scale(1.1); }
-    }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(ellipse at 25% 20%, rgba(74, 222, 128, 0.24), transparent 52%),
-        radial-gradient(ellipse at 80% 70%, rgba(34, 211, 238, 0.22), transparent 54%);
-      filter: blur(70px);
-      animation: auroraMob 16s ease-in-out infinite;
-    }
-    .hero-card, .pc-card, .kpi { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .btn-gold { color: #02140e !important; border-color: rgba(74, 222, 128, 0.55) !important; }
-
-    .header {
-      margin: 10px 10px 0 10px !important;
-      top: 10px !important;
-      border-radius: 20px !important;
-      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.02)), rgba(6, 20, 26, 0.56) !important;
-      backdrop-filter: blur(26px) saturate(210%) !important;
-      -webkit-backdrop-filter: blur(26px) saturate(210%) !important;
-      border: 1px solid rgba(255,255,255,0.18) !important;
-      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.30), 0 14px 36px -14px rgba(0,0,0,0.65) !important;
-    }
-    .hero-card, .pc-card, .kpi {
-      background: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 45%, rgba(34,211,238,0.05) 100%), rgba(6, 22, 28, 0.56) !important;
-      backdrop-filter: blur(26px) saturate(210%) !important;
-      -webkit-backdrop-filter: blur(26px) saturate(210%) !important;
-      border: 1px solid rgba(255,255,255,0.18) !important;
-      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(74,222,128,0.18), 0 20px 50px -20px rgba(0,0,0,0.7) !important;
-    }
-    .btn-google {
-      background: linear-gradient(180deg, #ffffff 0%, #e6fffa 100%) !important;
-      box-shadow: inset 0 2px 0 #fff, 0 10px 26px -6px rgba(74, 222, 128, 0.45) !important;
-    }
-    body::after {
-      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: radial-gradient(circle at 90% 88%, rgba(16, 185, 129, 0.28), rgba(34, 211, 238, 0.14) 38%, transparent 66%);
-      filter: blur(45px);
-    }
+    .spin { display: inline-block; animation: spinSlow 1.1s linear infinite; }
+    .tab-panel { animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
 </head>
 <body>
-  <header class="header">
+  <header class="header glass">
     <div class="brand">
       <div class="logo">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.5l7.5 3.2v5.6c0 4.6-3.1 7.9-7.5 9.6-4.4-1.7-7.5-5-7.5-9.6V5.7L12 2.5z" stroke="#22d3ee" stroke-width="1.5" fill="rgba(16,185,129,0.18)"/>
-          <path d="M8.5 9.2l3.4 2.8-3.4 2.8M12.8 9.2l3.4 2.8-3.4 2.8" stroke="#a7f3d0" stroke-width="2.1"/>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.4l7.5 3.2v5.7c0 4.6-3.1 7.9-7.5 9.6-4.4-1.7-7.5-5-7.5-9.6V5.6L12 2.4z" stroke="#22d3ee" stroke-width="1.6" fill="rgba(16,185,129,0.2)"/>
+          <path d="M8.4 9.2l3.4 2.8-3.4 2.8M12.7 9.2l3.4 2.8-3.4 2.8" stroke="#a7f3d0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div>
-        <h1>GSTFlow Admin</h1>
-        <div class="sub">Made by Ankit Patel • Live Control</div>
+      <div style="min-width:0;">
+        <h1>GSTFlow Admin <span class="ver-badge">v5.0</span></h1>
+        <div class="sub">Made by Ankit Patel • Live Sync</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <span id="connPill" class="pill warn"><span class="dot"></span>Connecting</span>
       <button id="btnSignOutTop" class="btn btn-sm hidden" type="button">Sign Out</button>
     </div>
@@ -271,15 +394,40 @@
   <main class="container">
     <div id="errorBanner" class="alert hidden" role="alert"></div>
 
-    <!-- Sign-in Card -->
-    <section id="authCard" class="hero-card">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <span class="pill live"><span class="dot"></span>Auto-Connected 4G / 5G &amp; Wi-Fi</span>
+    <!-- Sign-in Hero (Rich Animated Preview) -->
+    <section id="authCard" class="hero-card glass">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="pill live"><span class="radar-dot"></span>Auto-Connected 4G / 5G &amp; Wi-Fi</span>
+        <span class="pill cyan">Cloud Run Live</span>
       </div>
-      <h2 style="margin:0 0 6px;font-size:20px;">Developer PC Control Console</h2>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5;">
-        Monitor every connected Windows PC in real time — see the active PC username and company GSTIN, update PC app settings remotely, lock or close the app, and sign out active sessions with one tap.
+      <h2 style="margin:0 0 6px;font-size:21px;line-height:1.25;">Advanced PC &amp; Activity Command Console</h2>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;">
+        Track every linked Windows PC live — active <strong>Company Name, GSTIN, App User Name &amp; OS Username</strong>, real-time operator activity feed, remote settings sync, and instant logout/lock control.
       </p>
+
+      <div class="preview-grid">
+        <div class="preview-tile stagger-1">
+          <span class="pill live" style="font-size:9.5px;padding:2px 7px;">LIVE</span>
+          <b>Company &amp; User Tracking</b>
+          <small>Always-on sync with no operator disable switch in PC UI.</small>
+        </div>
+        <div class="preview-tile stagger-2">
+          <span class="pill cyan" style="font-size:9.5px;padding:2px 7px;">FEED</span>
+          <b>Real-Time Activity Log</b>
+          <small>Portal logins, FY 3B/2B downloads, clients &amp; WA alerts + CSV export.</small>
+        </div>
+        <div class="preview-tile stagger-3">
+          <span class="pill warn" style="font-size:9.5px;padding:2px 7px;">SYNC</span>
+          <b>Remote PC Settings</b>
+          <small>Push business name, GSTIN, invoice prefix &amp; toggles instantly.</small>
+        </div>
+        <div class="preview-tile stagger-4">
+          <span class="pill off" style="font-size:9.5px;padding:2px 7px;">CTRL</span>
+          <b>Logout / Lock / Close</b>
+          <small>Force sign out, lock screen, pause automation, or close app.</small>
+        </div>
+      </div>
+
       <button id="btnGoogleSignIn" class="btn-google" type="button">
         <svg width="18" height="18" viewBox="0 0 48 48">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -289,51 +437,118 @@
         </svg>
         Sign in with Google
       </button>
+
       <div id="browserFallback" class="hidden" style="margin-top:12px;">
         <a id="openInBrowserLink" class="btn btn-gold" style="width:100%;" href="#" target="_blank" rel="noopener noreferrer">
           Open in Chrome Browser to Sign In
         </a>
         <div style="font-size:11px;color:var(--muted);margin-top:6px;text-align:center;">
-          Google Sign-In requires a full browser window on mobile devices.
+          Google blocks OAuth inside embedded Android WebViews. Open once in Chrome, then tap <strong>⋮ → Add to Home Screen</strong> for a full-screen standalone app with zero browser bar.
         </div>
+      </div>
+
+      <div class="info-banner">
+        <strong>In-App Full-Screen Tip (Android):</strong> Open this console URL in Chrome and select <strong>Add to Home Screen</strong> to launch it like a native app with Google Sign-In built right in.
       </div>
     </section>
 
     <!-- Authenticated Console -->
     <section id="appView" class="hidden">
-      <div class="hero-card" style="padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div>
-          <div style="font-size:13px;font-weight:800;" id="userEmailLabel">—</div>
-          <div style="font-size:11px;color:var(--gold);" id="userRoleLabel">Checking access…</div>
+      <div class="hero-card glass" style="padding:13px 15px;">
+        <div class="orb-wrap">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <div class="health-ring" aria-label="PC Online Health">
+              <svg viewBox="0 0 66 66">
+                <circle cx="33" cy="33" r="27" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+                <circle id="ringArc" cx="33" cy="33" r="27" fill="none" stroke="url(#ringGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6" style="transition:stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1);"/>
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4ade80"/>
+                    <stop offset="100%" stop-color="#22d3ee"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="ring-val"><span id="ringPct">0%</span><small>ONLINE</small></div>
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="userEmailLabel">—</div>
+              <div style="font-size:11px;color:var(--mint);font-weight:700;margin-top:2px;" id="userRoleLabel">Checking access…</div>
+              <div style="font-size:10.5px;color:var(--muted);margin-top:2px;" id="lastSyncNote">Live Firestore sync ready</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btnRefresh" class="btn btn-sm btn-primary" type="button"><span id="refreshIcon">↻</span> Sync</button>
+            <button id="btnExportCsv" class="btn btn-sm btn-emerald" type="button">CSV</button>
+          </div>
         </div>
-        <button id="btnRefresh" class="btn btn-sm btn-primary" type="button">Refresh Now</button>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">PCs Online</div><div class="val" id="kpiOnline" style="color:#34d399;">0</div></div>
-        <div class="kpi"><div class="lbl">Total Linked PCs</div><div class="val" id="kpiTotal">0</div></div>
-        <div class="kpi"><div class="lbl">Pending WA Queue</div><div class="val" id="kpiQueue" style="color:#fbbf24;">0</div></div>
-        <div class="kpi"><div class="lbl">Overdue Alerts</div><div class="val" id="kpiOverdue" style="color:#fb7185;">0</div></div>
+        <div class="kpi glass stagger-1"><div class="lbl">PCs Online</div><div class="val" id="kpiOnline" style="color:#4ade80;">0</div><div class="sub">Active heartbeat</div></div>
+        <div class="kpi glass stagger-2"><div class="lbl">Companies Active</div><div class="val" id="kpiCompanies" style="color:#22d3ee;">0</div><div class="sub" id="kpiTotalSub">0 linked PCs</div></div>
+        <div class="kpi glass stagger-3"><div class="lbl">WA Queue</div><div class="val" id="kpiQueue" style="color:#fcd34d;">0</div><div class="sub">Pending dispatches</div></div>
+        <div class="kpi glass stagger-4"><div class="lbl">Overdue Alerts</div><div class="val" id="kpiOverdue" style="color:#fb7185;">0</div><div class="sub" id="kpiFiledSub">0 returns filed</div></div>
       </div>
 
-      <div class="tabs">
+      <div class="tabs-wrap glass" id="tabBar">
+        <div class="tab-pill" id="tabPill"></div>
         <button class="tab-btn active" data-tab="pcs" type="button">Live PCs</button>
-        <button class="tab-btn" data-tab="logs" type="button">Activity Logs</button>
-        <button class="tab-btn" data-tab="prefs" type="button">Console Prefs</button>
+        <button class="tab-btn" data-tab="companies" type="button">Users</button>
+        <button class="tab-btn" data-tab="logs" type="button">Activity</button>
+        <button class="tab-btn" data-tab="controls" type="button">Controls</button>
+        <button class="tab-btn" data-tab="prefs" type="button">Prefs</button>
       </div>
 
-      <div id="tab-pcs">
+      <!-- Tab: Live PCs -->
+      <div id="tab-pcs" class="tab-panel">
+        <div class="filter-bar">
+          <input id="pcSearch" class="search-inp" type="text" placeholder="Search company, GSTIN, user, PC name..." />
+          <button class="chip active" data-pcfilter="all" type="button">All</button>
+          <button class="chip" data-pcfilter="online" type="button">Online</button>
+          <button class="chip" data-pcfilter="offline" type="button">Offline</button>
+          <button class="chip" data-pcfilter="logged_out" type="button">Signed Out</button>
+        </div>
         <div id="pcList"></div>
       </div>
 
-      <div id="tab-logs" class="hidden">
+      <!-- Tab: Companies & Users -->
+      <div id="tab-companies" class="tab-panel hidden">
+        <div id="companyList"></div>
+      </div>
+
+      <!-- Tab: Activity Feed -->
+      <div id="tab-logs" class="tab-panel hidden">
+        <div class="filter-bar">
+          <input id="logSearch" class="search-inp" type="text" placeholder="Filter activity messages, company, user..." />
+          <button class="chip active" data-logfilter="all" type="button">All</button>
+          <button class="chip" data-logfilter="portal" type="button">Portal</button>
+          <button class="chip" data-logfilter="returns" type="button">Returns</button>
+          <button class="chip" data-logfilter="clients" type="button">Clients</button>
+          <button class="chip" data-logfilter="wa" type="button">WA</button>
+          <button class="chip" data-logfilter="admin" type="button">Admin</button>
+        </div>
         <div id="logList"></div>
       </div>
 
-      <div id="tab-prefs" class="hidden">
-        <div class="hero-card">
+      <!-- Tab: Controls -->
+      <div id="tab-controls" class="tab-panel hidden">
+        <div class="hero-card glass">
+          <h3 style="margin:0 0 4px;font-size:15px;">Fleet Batch Controls</h3>
+          <p style="margin:0 0 12px;font-size:11.5px;color:var(--muted);">Apply instant actions to every currently online Windows PC linked to your console.</p>
+          <div class="btn-row-3">
+            <button class="btn btn-primary" id="btnBatchCheck" type="button">Check All</button>
+            <button class="btn btn-gold" id="btnBatchAlert" type="button">Alert All</button>
+            <button class="btn btn-amber" id="btnBatchLock" type="button">Lock All</button>
+          </div>
+        </div>
+        <div id="controlsList"></div>
+      </div>
+
+      <!-- Tab: Prefs -->
+      <div id="tab-prefs" class="tab-panel hidden">
+        <div class="hero-card glass">
           <h3 style="margin:0 0 6px;font-size:15px;">Developer Console Preferences</h3>
-          <p style="margin:0 0 14px;font-size:12px;color:var(--muted);">Saved privately to your account and synced across your mobile devices.</p>
+          <p style="margin:0 0 14px;font-size:12px;color:var(--muted);">Saved privately in Firestore for your account and synced across your phones.</p>
           <div class="field">
             <label for="prefLockMsg">Default Remote Lock Message</label>
             <textarea id="prefLockMsg" rows="3" maxlength="240" placeholder="This application has been paused by the Developer (Ankit Patel)."></textarea>
@@ -343,15 +558,25 @@
             <input id="prefRefresh" type="number" min="5" max="120" value="15" />
           </div>
           <div class="switch-row">
-            <div><span>Compact PC Cards</span><small>Fit more active PCs on one mobile screen</small></div>
+            <div><span>Compact PC Cards</span><small>Fit more connected PCs on one mobile screen</small></div>
             <input id="prefCompact" type="checkbox" />
           </div>
           <button id="btnSavePrefs" class="btn btn-gold" style="width:100%;margin-top:8px;" type="button">Save Console Preferences</button>
         </div>
+
+        <div class="hero-card glass">
+          <h3 style="margin:0 0 6px;font-size:15px;">Always-On Monitoring &amp; App Install</h3>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.5;">
+            PC apps running <strong>v5.0.0+</strong> have no operator disable or sign-out button — active company, operator name, OS username, and activity events push automatically to this console. Only you (Developer Admin) can remotely sign out a PC user.
+          </p>
+          <p style="margin:0;font-size:12px;color:#cffafe;line-height:1.5;">
+            <strong>Best Mobile App Experience:</strong> Open this URL in Android Chrome → tap <strong>⋮ (Menu) → Add to Home Screen</strong>. That installs a full-screen standalone icon with built-in Google Sign-In and no browser URL bar.
+          </p>
+        </div>
       </div>
     </section>
 
-    <div class="footer-tag">GSTFlow Pro v4.2.1 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
+    <div class="footer-tag">GSTFlow Pro v5.0 Developer Mobile Console • <strong>Made by Ankit Patel</strong></div>
   </main>
 
   <!-- Remote PC Settings Modal -->
@@ -388,7 +613,7 @@
       </div>
       <div class="btn-row">
         <button id="btnPromptCancel" class="btn" type="button">Cancel</button>
-        <button id="btnPromptConfirm" class="btn btn-primary" type="button">Send</button>
+        <button id="btnPromptConfirm" class="btn btn-gold" type="button">Send</button>
       </div>
     </div>
   </div>
@@ -398,25 +623,12 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
     import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
     import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      query,
-      where,
-      limit,
-      onSnapshot
+      getFirestore, collection, doc, getDoc, setDoc, query, where, limit, onSnapshot
     } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-    // Normalize 127.0.0.1 -> localhost so Google Sign-In works cleanly
     const standaloneUrl = new URL(window.location.href);
     if (standaloneUrl.hostname === '127.0.0.1') {
       standaloneUrl.hostname = 'localhost';
@@ -441,6 +653,8 @@
     let isAdmin = false;
     let sessions = [];
     let logs = [];
+    let pcFilter = 'all';
+    let logFilter = 'all';
     let prefs = {
       defaultLockMessage: 'This application has been paused by the Developer (Ankit Patel).',
       autoRefreshSec: 15,
@@ -473,23 +687,15 @@
       }[c]));
     }
 
+    function isSessionOnline(s) {
+      if (!s || s.sessionStatus === 'logged_out') return false;
+      const lastMs = Date.parse(s.lastSeenAt || '') || 0;
+      return (Date.now() - lastMs) < 90_000;
+    }
+
     function handleFirestoreError(error, operationType, path) {
-      const u = auth?.currentUser;
-      const errInfo = {
-        error: error instanceof Error ? error.message : String(error),
-        operationType,
-        path,
-        authInfo: {
-          userId: u?.uid,
-          email: u?.email,
-          emailVerified: u?.emailVerified,
-          isAnonymous: u?.isAnonymous,
-          tenantId: u?.tenantId,
-          providerInfo: u?.providerData?.map((p) => ({ providerId: p.providerId, email: p.email })) || []
-        }
-      };
-      console.error('Firestore Error: ', JSON.stringify(errInfo));
-      showError(`Access issue (${operationType} on ${path}): ${errInfo.error}`);
+      console.error('Firestore Error:', operationType, path, error);
+      showError(`Access issue (${operationType} on ${path}): ${error?.message || error}`);
     }
 
     function setConn(kind, text) {
@@ -512,6 +718,18 @@
       return `${Math.floor(hr / 24)}d ago`;
     }
 
+    function formatDuration(isoStart) {
+      if (!isoStart) return '—';
+      const ms = Date.now() - Date.parse(isoStart);
+      if (isNaN(ms) || ms < 0) return '1m';
+      const min = Math.floor(ms / 60_000);
+      if (min < 1) return '<1m';
+      if (min < 60) return `${min}m`;
+      const hr = Math.floor(min / 60);
+      const rem = min % 60;
+      return `${hr}h ${rem}m`;
+    }
+
     async function apiFetch(path, opts = {}) {
       if (!currentUser) throw new Error('Not signed in');
       const token = await currentUser.getIdToken();
@@ -528,99 +746,160 @@
       return data;
     }
 
+    function moveTabPill() {
+      const bar = $('tabBar');
+      const pill = $('tabPill');
+      const active = bar?.querySelector('.tab-btn.active');
+      if (!bar || !pill || !active) return;
+      const bRect = bar.getBoundingClientRect();
+      const aRect = active.getBoundingClientRect();
+      if (!aRect.width) return;
+      pill.style.width = `${aRect.width}px`;
+      pill.style.transform = `translateX(${aRect.left - bRect.left - 5}px)`;
+    }
+
     function renderKPIs() {
-      const now = Date.now();
-      const onlineCount = sessions.filter((s) => s.sessionStatus === 'active' && (now - (Date.parse(s.lastSeenAt || '') || 0)) < 90_000).length;
+      const onlineCount = sessions.filter(isSessionOnline).length;
+      const totalCount = sessions.length;
+      const uniqueCos = new Set(sessions.map((s) => String(s.activeCompanyGstin || s.activeCompanyName || '').trim()).filter(Boolean)).size;
       const queueSum = sessions.reduce((a, s) => a + (Number(s.pendingQueue) || 0), 0);
       const overdueSum = sessions.reduce((a, s) => a + (Number(s.overdueCount) || 0), 0);
+      const filedSum = sessions.reduce((a, s) => a + (Number(s.filingSummary?.filed) || 0), 0);
+
       $('kpiOnline').textContent = String(onlineCount);
-      $('kpiTotal').textContent = String(sessions.length);
+      $('kpiCompanies').textContent = String(uniqueCos);
+      $('kpiTotalSub').textContent = `${totalCount} linked PC${totalCount === 1 ? '' : 's'}`;
       $('kpiQueue').textContent = String(queueSum);
       $('kpiOverdue').textContent = String(overdueSum);
+      $('kpiFiledSub').textContent = `${filedSum} filed total`;
+
+      const pct = totalCount ? Math.round((onlineCount / totalCount) * 100) : 0;
+      const circ = 2 * Math.PI * 27;
+      $('ringPct').textContent = `${pct}%`;
+      $('ringArc').setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
+    }
+
+    function matchesLogFilter(l, filter) {
+      if (filter === 'all') return true;
+      const t = String(l.type || '').toLowerCase();
+      if (filter === 'portal') return t.includes('portal') || t.includes('autofill') || t.includes('fy_');
+      if (filter === 'returns') return t.includes('gstr') || t.includes('filing') || t.includes('challan') || t.includes('return');
+      if (filter === 'clients') return t.includes('client') || t.includes('bulk') || t.includes('invoice');
+      if (filter === 'wa') return t.includes('wa') || t.includes('whatsapp') || t.includes('remind');
+      if (filter === 'admin') return t.includes('remote_') || t.includes('pc_') || t.includes('settings');
+      return true;
     }
 
     function renderPCs() {
       const root = $('pcList');
-      const now = Date.now();
       renderKPIs();
-      if (!sessions.length) {
+      const q = String($('pcSearch')?.value || '').trim().toLowerCase();
+      const filtered = sessions.filter((s) => {
+        const isOut = s.sessionStatus === 'logged_out';
+        const isOn = isSessionOnline(s);
+        if (pcFilter === 'online' && !isOn) return false;
+        if (pcFilter === 'offline' && (isOn || isOut)) return false;
+        if (pcFilter === 'logged_out' && !isOut) return false;
+        if (q) {
+          const hay = `${s.osUsername} ${s.hostname} ${s.appUserName} ${s.appUserEmail} ${s.activeCompanyName} ${s.activeCompanyGstin} ${s.businessName} ${s.lastAction}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
         root.innerHTML = `
           <div class="empty">
-            <div style="font-size:15px;font-weight:800;color:#f1f5f9;margin-bottom:6px;">No Windows PC Linked Yet</div>
-            <div style="font-size:12.5px;line-height:1.5;">
-              Install <strong>GSTFlow Pro v4.2.1</strong> on your PC and click <strong>Sign in with Google</strong> once inside Settings → Cloud Hub. It will appear here automatically over Wi-Fi, 4G, or 5G.
+            <div style="font-size:15px;font-weight:800;color:#ecfdf5;margin-bottom:6px;">
+              ${sessions.length ? 'No Matching PCs Found' : 'No Windows PC Linked Yet'}
             </div>
+            <div style="font-size:12px;line-height:1.5;">
+              ${sessions.length
+                ? 'Clear your search or filter pill to view all linked devices.'
+                : 'Install <strong>GSTFlow Pro v5.0.0</strong> on Windows, complete the basic setup form (Company + Operator Name), and sign in with Google. Every PC appears here automatically.'}
+            </div>
+            ${sessions.length ? '' : '<div class="shimmer-bar"></div>'}
           </div>`;
         return;
       }
 
-      root.innerHTML = sessions.map((s) => {
+      root.innerHTML = filtered.map((s, idx) => {
         const isOut = s.sessionStatus === 'logged_out';
-        const isOnline = !isOut && (now - (Date.parse(s.lastSeenAt || '') || 0)) < 90_000;
+        const isOnline = isSessionOnline(s);
         const badge = isOut
           ? '<span class="pill off"><span class="dot"></span>Signed Out</span>'
           : isOnline
-            ? '<span class="pill live"><span class="dot"></span>Online</span>'
+            ? '<span class="pill live"><span class="radar-dot"></span>Online</span>'
             : '<span class="pill warn"><span class="dot"></span>Offline</span>';
         const lockTag = s.appLocked ? '<span class="pill off">Locked</span>' : '';
         const autoPaused = (!s.remindersEnabled && !s.watchDownloads);
         const pendingTag = s.pendingCommand
-          ? `<span class="pill warn">Queued: ${esc(s.pendingCommand.action)}</span>`
+          ? `<span class="pill warn">Pending Command: ${esc(s.pendingCommand.action)}</span>`
           : '';
+        const fsSum = s.filingSummary || {};
 
         return `
-          <article class="pc-card ${isOnline ? 'online' : ''} ${isOut ? 'logged-out' : ''}">
+          <article class="pc-card glass ${isOnline ? 'online' : ''} ${isOut ? 'logged-out' : ''}" style="animation-delay:${Math.min(idx * 0.05, 0.25)}s">
             <div class="pc-top">
-              <div>
+              <div style="min-width:0;">
                 <h3 class="pc-name">
-                  ${esc(s.osUsername || 'Unknown User')}
+                  ${esc(s.appUserName || s.osUsername || 'Operator')}
                   ${lockTag}
                 </h3>
-                <div class="pc-meta">${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '4.2.1')} • Seen ${esc(timeAgo(s.lastSeenAt))}</div>
+                <div class="pc-meta">
+                  PC: ${esc(s.osUsername || 'User')} @ ${esc(s.hostname || 'PC')} • v${esc(s.appVersion || '5.0.0')} • ${esc(timeAgo(s.lastSeenAt))}
+                  ${isOnline && s.sessionStartedAt ? ` • Up ${esc(formatDuration(s.sessionStartedAt))}` : ''}
+                </div>
               </div>
               ${badge}
             </div>
 
             <div class="info-box">
               <div class="info-item">
-                <div class="k">Active PC User</div>
-                <div class="v">${esc(s.appUserName || s.osUsername || 'Operator')}</div>
-                <div class="s">${esc(s.appUserEmail || s.ownerEmail || '—')}</div>
-              </div>
-              <div class="info-item">
                 <div class="k">Active Company</div>
                 <div class="v">${esc(s.activeCompanyName || s.businessName || 'Not Set')}</div>
                 <div class="s">GSTIN: ${esc(s.activeCompanyGstin || s.gstin || '—')}</div>
               </div>
+              <div class="info-item">
+                <div class="k">User &amp; Contact</div>
+                <div class="v">${esc(s.appUserEmail || s.ownerEmail || '—')}</div>
+                <div class="s">${esc([s.appUserMobile, s.appUserState].filter(Boolean).join(' • ') || 'Tab: ' + (s.activeTab || 'dashboard'))}</div>
+              </div>
+            </div>
+
+            <div class="last-action">
+              <b>LAST</b>
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(s.lastAction || 'Active in dashboard')}</span>
+              <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">${esc(timeAgo(s.lastActionAt || s.lastSeenAt))}</span>
             </div>
 
             ${prefs.compactMode ? '' : `
               <div class="mini-stats">
                 <div class="ms"><b>${Number(s.clientsCount) || 0}</b><span>Clients</span></div>
-                <div class="ms"><b>${Number(s.activeReminders) || 0}</b><span>Alerts</span></div>
-                <div class="ms"><b style="color:#fbbf24;">${Number(s.pendingQueue) || 0}</b><span>WA Queue</span></div>
-                <div class="ms"><b style="color:#fb7185;">${Number(s.overdueCount) || 0}</b><span>Overdue</span></div>
+                <div class="ms"><b style="color:#4ade80;">${Number(fsSum.filed) || 0}</b><span>Filed</span></div>
+                <div class="ms"><b style="color:#fcd34d;">${Number(s.pendingQueue) || 0}</b><span>WA Queue</span></div>
+                <div class="ms"><b style="color:#fb7185;">${Number(s.overdueCount || fsSum.overdue) || 0}</b><span>Overdue</span></div>
               </div>
             `}
 
-            ${pendingTag ? `<div style="margin-bottom:10px;">${pendingTag}</div>` : ''}
+            ${pendingTag ? `<div style="margin-bottom:9px;">${pendingTag}</div>` : ''}
 
             <div class="btn-row">
-              <button class="btn btn-gold" data-act="settings" data-id="${esc(s.deviceId)}" type="button">Edit PC Settings</button>
+              <button class="btn btn-gold" data-act="settings" data-id="${esc(s.deviceId)}" type="button">Edit Settings</button>
               <button class="btn btn-danger" data-act="logout" data-id="${esc(s.deviceId)}" type="button" ${isOut ? 'disabled' : ''}>Logout PC User</button>
               <button class="btn ${s.appLocked ? 'btn-emerald' : 'btn-amber'}" data-act="${s.appLocked ? 'unlock' : 'lock'}" data-id="${esc(s.deviceId)}" type="button">
-                ${s.appLocked ? 'Unlock PC App' : 'Lock PC App'}
+                ${s.appLocked ? 'Unlock App' : 'Lock App'}
               </button>
               <button class="btn ${autoPaused ? 'btn-emerald' : 'btn-primary'}" data-act="${autoPaused ? 'resume_automation' : 'pause_automation'}" data-id="${esc(s.deviceId)}" type="button">
                 ${autoPaused ? 'Resume Auto' : 'Pause Auto'}
               </button>
-              <button class="btn" data-act="notify" data-id="${esc(s.deviceId)}" type="button">Send PC Alert</button>
-              <button class="btn" data-act="check_now" data-id="${esc(s.deviceId)}" type="button">Run Check Now</button>
-              <button class="btn btn-danger btn-full" data-act="quit" data-id="${esc(s.deviceId)}" type="button">Close PC App Remotely</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:10.5px;color:var(--muted);">
-              <span>Tab: ${esc(s.activeTab || 'dashboard')} • Auto-Start: ${s.autoStart ? 'ON' : 'OFF'}</span>
-              <button class="btn btn-sm" style="padding:3px 8px;font-size:10px;" data-act="remove" data-id="${esc(s.deviceId)}" type="button">Remove Card</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:10.5px;color:var(--muted);gap:6px;flex-wrap:wrap;">
+              <span>Tab: <strong>${esc(s.activeTab || 'dashboard')}</strong> • Always-On Sync</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" style="padding:3px 8px;font-size:10px;" data-act="notify" data-id="${esc(s.deviceId)}" type="button">Alert</button>
+                <button class="btn btn-sm" style="padding:3px 8px;font-size:10px;" data-act="remove" data-id="${esc(s.deviceId)}" type="button">Remove</button>
+              </div>
             </div>
           </article>
         `;
@@ -631,22 +910,120 @@
       });
     }
 
-    function renderLogs() {
-      const root = $('logList');
-      if (!logs.length) {
-        root.innerHTML = '<div class="empty">No activity logs recorded yet.</div>';
+    function renderCompanies() {
+      const root = $('companyList');
+      if (!sessions.length) {
+        root.innerHTML = '<div class="empty">Active companies and app operators will appear here once a PC links in.</div>';
         return;
       }
-      root.innerHTML = logs.map((l) => `
-        <div class="log-item ${esc(l.status || 'info')}">
+      const map = new Map();
+      for (const s of sessions) {
+        const key = (s.activeCompanyGstin || s.activeCompanyName || 'Unnamed Company').toUpperCase();
+        if (!map.has(key)) map.set(key, { name: s.activeCompanyName || 'Unnamed Company', gstin: s.activeCompanyGstin || '—', pcs: [] });
+        map.get(key).pcs.push(s);
+      }
+      root.innerHTML = Array.from(map.values()).map((co, i) => `
+        <article class="pc-card glass" style="animation-delay:${i * 0.05}s">
+          <div class="pc-top">
+            <div>
+              <h3 class="pc-name">${esc(co.name)}</h3>
+              <div class="pc-meta">GSTIN: ${esc(co.gstin)} • ${co.pcs.length} linked PC${co.pcs.length === 1 ? '' : 's'}</div>
+            </div>
+            <span class="pill ${co.pcs.some(isSessionOnline) ? 'live' : 'warn'}">${co.pcs.filter(isSessionOnline).length} Online</span>
+          </div>
+          ${co.pcs.map((p) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:12px;background:rgba(3,13,18,0.58);border:1px solid rgba(148,210,200,0.12);margin-top:7px;">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:800;">${esc(p.appUserName || p.osUsername)}</div>
+                <div style="font-size:10.5px;color:var(--muted);">${esc(p.osUsername)} (${esc(p.hostname)}) • ${esc(p.activeTab || 'dashboard')} • ${esc(timeAgo(p.lastSeenAt))}</div>
+              </div>
+              <button class="btn btn-sm btn-danger" data-act="logout" data-id="${esc(p.deviceId)}" type="button" ${p.sessionStatus === 'logged_out' ? 'disabled' : ''}>Logout</button>
+            </div>
+          `).join('')}
+        </article>
+      `).join('');
+
+      root.querySelectorAll('button[data-act]').forEach((btn) => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.act, btn.dataset.id));
+      });
+    }
+
+    function renderLogs() {
+      const root = $('logList');
+      const q = String($('logSearch')?.value || '').trim().toLowerCase();
+      const filtered = logs.filter((l) => {
+        if (!matchesLogFilter(l, logFilter)) return false;
+        if (q) {
+          const hay = `${l.osUsername} ${l.companyName} ${l.type} ${l.message} ${l.actorEmail}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!filtered.length) {
+        root.innerHTML = '<div class="empty">No matching activity logs yet. Actions from PC apps sync here automatically.</div>';
+        return;
+      }
+      root.innerHTML = filtered.slice(0, 120).map((l, i) => `
+        <div class="log-item ${esc(l.status || 'info')}" style="animation-delay:${Math.min(i * 0.025, 0.2)}s">
           <div class="t">
-            <span><strong>${esc(l.osUsername || l.deviceId)}</strong> • ${esc(l.type)}</span>
+            <span><strong style="color:#ecfdf5;">${esc(l.osUsername || l.deviceId)}</strong> • <span style="color:#67e8f9;">${esc(l.type)}</span></span>
             <span>${esc(timeAgo(l.timestamp))}</span>
           </div>
-          <div style="line-height:1.4;">${esc(l.message)}</div>
-          ${l.companyName ? `<div style="font-size:10.5px;color:var(--gold);margin-top:3px;">Company: ${esc(l.companyName)}</div>` : ''}
+          <div style="line-height:1.45;color:#e2e8f0;">${esc(l.message)}</div>
+          ${l.companyName ? `<div style="font-size:10.5px;color:var(--mint);margin-top:4px;font-weight:600;">Company: ${esc(l.companyName)}</div>` : ''}
         </div>
       `).join('');
+    }
+
+    function renderControls() {
+      const root = $('controlsList');
+      if (!sessions.length) {
+        root.innerHTML = '<div class="empty">No PCs linked yet. Remote control deck activates automatically when a PC signs in.</div>';
+        return;
+      }
+      root.innerHTML = sessions.map((s) => {
+        const isOut = s.sessionStatus === 'logged_out';
+        const autoPaused = (!s.remindersEnabled && !s.watchDownloads);
+        return `
+          <article class="pc-card glass">
+            <div class="pc-top">
+              <div>
+                <h3 class="pc-name">${esc(s.appUserName || s.osUsername)}</h3>
+                <div class="pc-meta">${esc(s.activeCompanyName || 'No Company')} • ${esc(s.hostname)} • ${isSessionOnline(s) ? 'Online' : 'Offline'}</div>
+              </div>
+              <span class="pill ${isSessionOnline(s) ? 'live' : isOut ? 'off' : 'warn'}">${isSessionOnline(s) ? 'Live' : isOut ? 'Out' : 'Off'}</span>
+            </div>
+            <div class="btn-row-3">
+              <button class="btn btn-gold" data-act="settings" data-id="${esc(s.deviceId)}" type="button">Settings</button>
+              <button class="btn btn-primary" data-act="check_now" data-id="${esc(s.deviceId)}" type="button">Check Now</button>
+              <button class="btn" data-act="notify" data-id="${esc(s.deviceId)}" type="button">Send Alert</button>
+              <button class="btn ${autoPaused ? 'btn-emerald' : 'btn-amber'}" data-act="${autoPaused ? 'resume_automation' : 'pause_automation'}" data-id="${esc(s.deviceId)}" type="button">${autoPaused ? 'Resume' : 'Pause Auto'}</button>
+              <button class="btn ${s.appLocked ? 'btn-emerald' : 'btn-amber'}" data-act="${s.appLocked ? 'unlock' : 'lock'}" data-id="${esc(s.deviceId)}" type="button">${s.appLocked ? 'Unlock' : 'Lock App'}</button>
+              <button class="btn btn-danger" data-act="logout" data-id="${esc(s.deviceId)}" type="button" ${isOut ? 'disabled' : ''}>Logout</button>
+              <button class="btn btn-danger btn-full" data-act="quit" data-id="${esc(s.deviceId)}" type="button" style="grid-column:1 / -1;">Close PC App Remotely</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      root.querySelectorAll('button[data-act]').forEach((btn) => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.act, btn.dataset.id));
+      });
+    }
+
+    function exportActivityCsv() {
+      if (!logs.length) return showToast('No activity logs to export yet.');
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Timestamp', 'DeviceId', 'OSUser', 'Company', 'Type', 'Status', 'Message', 'ActorEmail'];
+      const rows = logs.map((l) => [l.timestamp, l.deviceId, l.osUsername, l.companyName, l.type, l.status, l.message, l.actorEmail].map(csvCell).join(','));
+      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GSTFlow_Activity_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Exported Activity Feed CSV!');
     }
 
     function openPrompt({ title, sub, label, defaultValue, confirmLabel, onConfirm }) {
@@ -661,7 +1038,7 @@
 
     function openSettings(s) {
       activeDeviceId = s.deviceId;
-      $('settingsModalSub').textContent = `${s.osUsername || 'PC'} (${s.hostname || ''}) — Live push`;
+      $('settingsModalSub').textContent = `${s.appUserName || s.osUsername} (${s.hostname}) — Live push`;
       $('setBiz').value = s.businessName || s.activeCompanyName || '';
       $('setGstin').value = s.gstin || s.activeCompanyGstin || '';
       $('setOperator').value = s.appUserName || s.osUsername || '';
@@ -696,9 +1073,9 @@
       if (act === 'logout') {
         openPrompt({
           title: 'Logout PC User',
-          sub: `Force sign out ${s.osUsername} (${s.activeCompanyName || 'Company'}) immediately.`,
+          sub: `Force sign out ${s.appUserName || s.osUsername} (${s.activeCompanyName || 'Company'}) immediately.`,
           label: 'Optional reason shown on PC screen',
-          defaultValue: 'Your session was signed out remotely by the Developer (Ankit Patel).',
+          defaultValue: 'Your session was signed out remotely by the Administrator (Ankit Patel).',
           confirmLabel: 'Logout PC Now',
           onConfirm: (msg) => sendCmd(deviceId, 'logout', { reason: msg })
         });
@@ -743,18 +1120,41 @@
       await sendCmd(deviceId, act);
     }
 
+    async function runBatch(action, label, extra = {}) {
+      const online = sessions.filter(isSessionOnline);
+      if (!online.length) return showToast('No PCs currently online.');
+      if (!confirm(`${label} on ${online.length} online PC(s)?`)) return;
+      let ok = 0;
+      for (const s of online) {
+        try {
+          await apiFetch(`/api/pc/${encodeURIComponent(s.deviceId)}/command`, {
+            method: 'POST',
+            body: JSON.stringify({ action, ...extra })
+          });
+          ok++;
+        } catch {}
+      }
+      showToast(`${label}: sent to ${ok}/${online.length} PC(s).`);
+      await refreshFallback();
+    }
+
     async function loadUserPrefs(uid) {
       try {
         const snap = await getDoc(doc(db, 'adminPreferences', uid));
-        if (snap.exists()) {
-          prefs = { ...prefs, ...snap.data() };
-        }
+        if (snap.exists()) prefs = { ...prefs, ...snap.data() };
         $('prefLockMsg').value = prefs.defaultLockMessage || '';
         $('prefRefresh').value = String(prefs.autoRefreshSec || 15);
         $('prefCompact').checked = !!prefs.compactMode;
       } catch (err) {
         handleFirestoreError(err, 'get', `adminPreferences/${uid}`);
       }
+    }
+
+    function renderAll() {
+      renderPCs();
+      renderCompanies();
+      renderLogs();
+      renderControls();
     }
 
     function attachListeners(user) {
@@ -766,20 +1166,21 @@
         (snap) => {
           sessions = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
-          renderPCs();
-          setConn('live', 'Live Connected');
+          renderAll();
+          setConn('live', 'Live');
+          $('lastSyncNote').textContent = `Synced ${new Date().toLocaleTimeString('en-IN')}`;
         },
         (err) => handleFirestoreError(err, 'list', 'pcSessions')
       );
 
       const lCol = collection(db, 'activityLogs');
-      const lQuery = isAdmin ? query(lCol, limit(100)) : query(lCol, where('ownerId', '==', user.uid), limit(60));
+      const lQuery = isAdmin ? query(lCol, limit(200)) : query(lCol, where('ownerId', '==', user.uid), limit(120));
       unsubLogs = onSnapshot(
         lQuery,
         (snap) => {
           logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
-            .slice(0, 80);
+            .slice(0, 200);
           renderLogs();
         },
         (err) => handleFirestoreError(err, 'list', 'activityLogs')
@@ -793,26 +1194,74 @@
 
     async function refreshFallback() {
       if (!currentUser) return;
+      $('refreshIcon').classList.add('spin');
       try {
         const [sRes, lRes] = await Promise.all([apiFetch('/api/sessions'), apiFetch('/api/logs')]);
         sessions = sRes.sessions || [];
         logs = lRes.logs || [];
-        renderPCs();
-        renderLogs();
-        setConn('live', 'Live Connected');
+        renderAll();
+        setConn('live', 'Live');
+        $('lastSyncNote').textContent = `Synced ${new Date().toLocaleTimeString('en-IN')}`;
       } catch (err) {
         showError(err.message);
+      } finally {
+        setTimeout(() => $('refreshIcon').classList.remove('spin'), 350);
       }
     }
 
-    // Wire UI
+    // Tabs
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        ['pcs', 'logs', 'prefs'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+        ['pcs', 'companies', 'logs', 'controls', 'prefs'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+        requestAnimationFrame(moveTabPill);
       });
     });
+    window.addEventListener('resize', () => requestAnimationFrame(moveTabPill));
+
+    // Search & Filters
+    $('pcSearch').addEventListener('input', renderPCs);
+    $('logSearch').addEventListener('input', renderLogs);
+    document.querySelectorAll('[data-pcfilter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        pcFilter = chip.dataset.pcfilter;
+        document.querySelectorAll('[data-pcfilter]').forEach((c) => c.classList.toggle('active', c === chip));
+        renderPCs();
+      });
+    });
+    document.querySelectorAll('[data-logfilter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        logFilter = chip.dataset.logfilter;
+        document.querySelectorAll('[data-logfilter]').forEach((c) => c.classList.toggle('active', c === chip));
+        renderLogs();
+      });
+    });
+
+    // Batch actions
+    $('btnBatchCheck').addEventListener('click', () => runBatch('check_now', 'Run Check Now'));
+    $('btnBatchAlert').addEventListener('click', () => {
+      openPrompt({
+        title: 'Alert All Online PCs',
+        sub: 'Broadcast a notification to every currently online operator.',
+        label: 'Alert message',
+        defaultValue: 'Please verify pending GSTR-1 / GSTR-3B returns today.',
+        confirmLabel: 'Broadcast Alert',
+        onConfirm: (msg) => runBatch('notify', 'Broadcast Alert', { message: msg })
+      });
+    });
+    $('btnBatchLock').addEventListener('click', () => {
+      openPrompt({
+        title: 'Lock All Online PCs',
+        sub: 'Lock screen across every active operator PC immediately.',
+        label: 'Lock screen message',
+        defaultValue: prefs.defaultLockMessage,
+        confirmLabel: 'Lock All',
+        onConfirm: (msg) => runBatch('lock', 'Lock All', { message: msg })
+      });
+    });
+
+    $('btnExportCsv').addEventListener('click', exportActivityCsv);
 
     $('btnCancelSettings').addEventListener('click', () => $('settingsModal').classList.remove('open'));
     $('btnSaveSettings').addEventListener('click', async () => {
@@ -876,7 +1325,7 @@
 
     $('btnRefresh').addEventListener('click', async () => {
       await refreshFallback();
-      showToast('Synced latest PC status.');
+      showToast('Synced latest PC status & activity.');
     });
 
     $('btnSignOutTop').addEventListener('click', async () => {
@@ -908,7 +1357,7 @@
         app = initializeApp(cfg.firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app, cfg.firebaseConfig.firestoreDatabaseId);
-        setConn('warn', 'Ready to Sign In');
+        setConn('warn', 'Ready');
 
         onAuthStateChanged(auth, async (user) => {
           currentUser = user;
@@ -921,18 +1370,20 @@
             $('authCard').classList.remove('hidden');
             $('appView').classList.add('hidden');
             $('btnSignOutTop').classList.add('hidden');
-            setConn('warn', 'Sign In Required');
+            setConn('warn', 'Sign In');
             return;
           }
           $('authCard').classList.add('hidden');
           $('appView').classList.remove('hidden');
           $('btnSignOutTop').classList.remove('hidden');
           $('userEmailLabel').textContent = user.email || user.displayName || 'Signed In';
+          requestAnimationFrame(() => requestAnimationFrame(moveTabPill));
+          setTimeout(moveTabPill, 150);
 
           try {
             const me = await apiFetch('/api/me');
             isAdmin = !!me.isAdmin;
-            $('userRoleLabel').textContent = isAdmin ? 'Developer Admin • Full Access' : 'PC User Account • Own Devices';
+            $('userRoleLabel').textContent = isAdmin ? 'Developer Admin • Full Fleet Access' : 'Operator Account • Linked PCs';
           } catch (err) {
             showError(err.message);
           }

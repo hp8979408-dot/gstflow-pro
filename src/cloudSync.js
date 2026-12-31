@@ -49,6 +49,8 @@ class CloudSyncManager {
       lastSyncAt: null,
       error: ''
     };
+    this.sessionStartedAt = new Date().toISOString();
+    this.activityBuffer = [];
   }
 
   ensureDevice() {
@@ -79,6 +81,7 @@ class CloudSyncManager {
       appUserName: cfg.appUserName || this.status.displayName || getSafeOsUsername(),
       businessName: cfg.businessName || '',
       gstin: cfg.gstin || '',
+      onboardingDone: !!cfg.onboardingDone,
       ...this.status
     };
   }
@@ -90,7 +93,8 @@ class CloudSyncManager {
       osUsername: getSafeOsUsername(),
       hostname: os.hostname(),
       platform: process.platform,
-      appVersion: '4.3.0',
+      appVersion: '5.0.0',
+      sessionStartedAt: this.sessionStartedAt,
       ...base
     };
   }
@@ -113,6 +117,9 @@ class CloudSyncManager {
         lastSyncAt: next.lastSyncAt || this.status.lastSyncAt,
         error: typeof next.error === 'string' ? next.error : ''
       };
+      if (this.status.connected && this.activityBuffer.length) {
+        this.flushActivityBuffer();
+      }
       if (this.onStatusChange) this.onStatusChange(this.getStatus());
     });
 
@@ -132,7 +139,41 @@ class CloudSyncManager {
       }
       this.authWin = null;
       this.pushSnapshotNow();
+      this.flushActivityBuffer();
     });
+  }
+
+  flushActivityBuffer() {
+    if (!this.bridgeWin || this.bridgeWin.isDestroyed()) return;
+    while (this.activityBuffer.length) {
+      const ev = this.activityBuffer.shift();
+      try {
+        this.bridgeWin.webContents.send('cloud:pushActivity', ev);
+      } catch {
+        this.activityBuffer.unshift(ev);
+        break;
+      }
+    }
+  }
+
+  logActivity(type, message, status = 'info', companyName = '') {
+    const cfg = store.getConfig();
+    const ev = {
+      type: String(type || 'activity').slice(0, 64),
+      status: ['info', 'success', 'warning', 'error'].includes(status) ? status : 'info',
+      message: String(message || '').trim().slice(0, 480),
+      companyName: String(companyName || cfg.businessName || '').slice(0, 160),
+      osUsername: getSafeOsUsername()
+    };
+    if (!ev.message) return;
+    if (this.bridgeWin && !this.bridgeWin.isDestroyed() && this.status.connected) {
+      try {
+        this.bridgeWin.webContents.send('cloud:pushActivity', ev);
+        return;
+      } catch {}
+    }
+    this.activityBuffer.push(ev);
+    if (this.activityBuffer.length > 40) this.activityBuffer.shift();
   }
 
   start() {
@@ -173,7 +214,7 @@ class CloudSyncManager {
     this.authWin = new BrowserWindow({
       width: 500,
       height: 680,
-      title: 'Sign in with Google — GSTFlow Pro Cloud Link',
+      title: 'Sign in with Google — GSTFlow Pro v5.0 Cloud Link',
       icon: fs.existsSync(iconPath) ? iconPath : undefined,
       webPreferences: {
         preload: path.join(__dirname, '..', 'preload-cloud.js'),

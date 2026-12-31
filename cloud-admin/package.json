@@ -1,7 +1,7 @@
 {
   "name": "gstflow-admin-hub",
-  "version": "4.2.1",
-  "description": "GSTFlow Pro v4.0 Developer Mobile Admin Console & PC Session Sync Backend (Made by Ankit Patel)",
+  "version": "5.0.0",
+  "description": "GSTFlow Pro v5.0 Developer Mobile Admin Console & Always-On PC Activity Sync Backend (Made by Ankit Patel)",
   "main": "server.js",
   "author": "Ankit Patel",
   "license": "MIT",

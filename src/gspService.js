@@ -152,4 +152,61 @@ async function trackFilingStatus({ client, fy = '2026-27' }) {
   }
 }
 
-module.exports = { fetchFromGSP, saveLocalSummarySlip, trackFilingStatus, formatRetPeriod, prevMonthPeriod };
+function fyPeriodList(fy = '2026-27', { includeFuture = false } = {}) {
+  const m = String(fy || '2026-27').match(/^(\d{4})-(\d{2})$/);
+  const startYear = m ? Number(m[1]) : new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+  const now = new Date();
+  const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const months = [];
+  for (let i = 0; i < 12; i++) {
+    const dt = new Date(startYear, 3 + i, 1);
+    const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    if (includeFuture || ym <= curYm) {
+      months.push({
+        period: ym,
+        label: dt.toLocaleString('en-IN', { month: 'short', year: '2-digit' })
+      });
+    }
+  }
+  return months;
+}
+
+// Bulk download all months in a Financial Year (defaults to available months up to current month).
+// Uses official configured GSP REST API when available, or returns needsConfig so caller opens Free Assisted Portal Queue.
+async function fetchFullYearGSP({ kind = 'gstr3b', client, fy = '2026-27', onProgress }) {
+  const cfg = store.getConfig();
+  const sec = store.loadSecrets();
+  const months = fyPeriodList(fy, { includeFuture: false });
+  if (!cfg.gspBaseUrl || !sec.gspClientId || !sec.gspClientSecret) {
+    return {
+      ok: false,
+      needsConfig: true,
+      fy,
+      months: fyPeriodList(fy, { includeFuture: true }),
+      message: 'GSP API not configured — launching Free Assisted 12-Month Portal Download Queue.'
+    };
+  }
+  const results = [];
+  let saved = 0;
+  let failed = 0;
+  for (let i = 0; i < months.length; i++) {
+    const m = months[i];
+    const r = await fetchFromGSP({ kind, client, period: m.period });
+    if (r.ok) saved++;
+    else failed++;
+    results.push({ period: m.period, label: m.label, ok: !!r.ok, fileName: r.fileName || '', message: r.message || '' });
+    if (typeof onProgress === 'function') {
+      onProgress({ index: i + 1, total: months.length, period: m.period, ok: !!r.ok, saved, failed });
+    }
+  }
+  store.appendLog({
+    type: `fy_${kind}_bulk`,
+    status: saved > 0 ? 'success' : 'warning',
+    clientId: client?.id || '',
+    clientName: client?.name || '',
+    message: `Full-Year FY ${fy} ${kind.toUpperCase()} download finished: ${saved} saved, ${failed} failed (${months.length} months)`
+  });
+  return { ok: saved > 0, fy, kind, total: months.length, saved, failed, results };
+}
+
+module.exports = { fetchFromGSP, fetchFullYearGSP, fyPeriodList, saveLocalSummarySlip, trackFilingStatus, formatRetPeriod, prevMonthPeriod };

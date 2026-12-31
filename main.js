@@ -99,7 +99,7 @@ function createMainWindow(startHidden = false) {
     minWidth: 940,
     minHeight: 620,
     show: !startHidden,
-    title: 'GSTFlow Pro v4.3 — Made by Ankit Patel',
+    title: 'GSTFlow Pro v5.0 — Made by Ankit Patel',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -172,7 +172,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const cfg = store.getConfig();
   const qCount = store.getQueue().filter(x => x.status === 'pending').length;
-  tray.setToolTip(`GSTFlow Pro v4.3 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
+  tray.setToolTip(`GSTFlow Pro v5.0 (Made by Ankit Patel) • ${qCount} pending WA item(s)`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open GSTFlow Pro', click: () => showMainWindow() },
     { label: `Automation Hub (${qCount} WA pending)`, click: () => showMainWindow('automation') },
@@ -183,7 +183,7 @@ function refreshTrayMenu() {
     { label: 'Watch Downloads Folder', type: 'checkbox', checked: !!cfg.watchDownloads, click: (i) => { store.saveConfig({ watchDownloads: i.checked }); refreshTrayMenu(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: !!cfg.autoStart, click: (i) => { store.saveConfig({ autoStart: i.checked }); applyLoginSetting(i.checked); refreshTrayMenu(); } },
     { label: 'Open Client Vault Folder', click: () => shell.openPath(store.getVaultRoot()) },
-    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v4.3 — Made by Ankit Patel', 'Automatic background alerts & Cloud Hub are active!') },
+    { label: 'Send Test Notification', click: () => sendToastNotification('GSTFlow Pro v5.0 — Made by Ankit Patel', 'Always-on Admin Sync & FY Portal Queue active!') },
     { type: 'separator' },
     { label: 'Quit GSTFlow Pro', click: () => { isQuitting = true; app.quit(); } }
   ]));
@@ -218,10 +218,20 @@ function openWhatsAppWindow(targetUrl = 'https://web.whatsapp.com/') {
 let activePortalClient = null;
 let portalDownloadHooked = false;
 let portalLastAutoFillUrl = '';
+let activeFYQueue = null;
 
 function notifyPortalBanner(msg) {
   if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
     gstPortalWindow.webContents.send('portal:banner', String(msg || ''));
+  }
+}
+
+function broadcastFYQueue() {
+  if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
+    gstPortalWindow.webContents.send('portal:fyQueue', activeFYQueue);
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('portal:fyProgress', activeFYQueue);
   }
 }
 
@@ -274,14 +284,27 @@ function attachPortalDownloadHook() {
         }
       }
 
+      // Auto-check month inside active Full-Year (FY) Bulk Download Queue
+      if (activeFYQueue && activeFYQueue.months && (category === activeFYQueue.kind || category === 'gstr3b' || category === 'gstr2b')) {
+        const hit = activeFYQueue.months.find(m => m.period === period && !m.done) || activeFYQueue.months.find(m => !m.done);
+        if (hit && category === activeFYQueue.kind) {
+          hit.done = true;
+          hit.fileName = fileName;
+          activeFYQueue.doneCount = activeFYQueue.months.filter(m => m.done).length;
+          broadcastFYQueue();
+        }
+      }
+
+      const logMsg = `Auto-saved ${category.toUpperCase()} from GST Portal → Clients\\${store.sanitizeName(clientName)}\\${category}\\${fileName}${arn ? ` (ARN ${arn})` : ''}`;
       store.appendLog({
         type: `portal_download_${category}`,
         status: 'success',
         clientId: client?.id || '',
         clientName,
         filePath: targetPath,
-        message: `Auto-saved ${category.toUpperCase()} from GST Portal → Clients\\${store.sanitizeName(clientName)}\\${category}\\${fileName}${arn ? ` (ARN ${arn})` : ''}`
+        message: logMsg
       });
+      cloudSync.logActivity(`portal_download_${category}`, logMsg, 'success');
 
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('automation:fileFiled', {
@@ -299,6 +322,7 @@ function attachPortalDownloadHook() {
           const digits = String(client.mobile || '').replace(/\D/g, '');
           const phone = digits.length === 10 ? `91${digits}` : digits;
           if (phone) openWhatsAppWindow(`https://wa.me/${phone}?text=${encodeURIComponent(dispatch.queueItem.message || '')}`);
+          cloudSync.logActivity('wa_dispatch', `Opened WhatsApp chat for ${client.name} (${category.toUpperCase()} ${period})`, 'info');
           notifyPortalBanner(`Saved ${fileName} & opened WhatsApp chat (message copied)!`);
           return;
         }
@@ -351,6 +375,7 @@ async function fillCredentialsInPortalWindow(win) {
   if (filled.okU || filled.okP) {
     notifyPortalBanner(`Auto-filled ID & Password for ${activePortalClient.name} — enter CAPTCHA & click Login.`);
     store.appendLog({ type: 'portal_autofill', status: 'info', clientId: activePortalClient.id, clientName: activePortalClient.name, message: `Auto-filled GST Portal login for ${activePortalClient.name} (user solves CAPTCHA)` });
+    cloudSync.logActivity('portal_autofill', `Auto-filled GST Portal login for ${activePortalClient.name}`, 'info');
     return { ok: true, filled };
   }
   return { ok: false, message: 'Login input boxes not visible yet — wait 2s and click Auto-Fill ID/Pass.' };
@@ -361,15 +386,46 @@ function injectPortalToolbar(win) {
   const curUrl = win.webContents.getURL();
   if (!isGstPortalUrl(curUrl)) return;
   const clientLabel = activePortalClient ? `${activePortalClient.name} (${activePortalClient.gstin || 'No GSTIN'})` : 'No client selected';
+  const fyJson = JSON.stringify(activeFYQueue || null);
   const js = `(() => {
+    function renderFYStrip(q) {
+      const strip = document.getElementById('gstflow-fy-strip');
+      if (!strip) return;
+      if (!q || !Array.isArray(q.months) || !q.months.length) {
+        strip.style.display = 'none';
+        strip.innerHTML = '';
+        return;
+      }
+      const doneCount = q.months.filter(m => m.done).length;
+      strip.style.display = 'flex';
+      const title = q.kind.toUpperCase() + ' FY ' + q.fy + ' (' + doneCount + '/' + q.months.length + ')';
+      strip.innerHTML = '<span style="color:#67e8f9;font-weight:800;margin-right:4px;">' + title + '</span>' +
+        q.months.map(m => '<span style="padding:2px 6px;border-radius:6px;font-size:10px;border:1px solid ' +
+          (m.done ? 'rgba(74,222,128,0.65);background:rgba(16,185,129,0.28);color:#86efac' : 'rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#cbd5e1') + ';">' +
+          (m.done ? '✓ ' : '') + m.label + '</span>').join('') +
+        ' <button id="gstflow-fy-clear" type="button" style="margin-left:4px;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:2px 6px;background:rgba(244,63,94,0.25);color:#fda4af;font-size:10px;cursor:pointer;">Clear</button>';
+      const cb = document.getElementById('gstflow-fy-clear');
+      if (cb) cb.onclick = () => window.gstPortalHost?.clearFYQueue();
+    }
+
     if (document.getElementById('gstflow-portal-bar')) {
       const cl = document.getElementById('gstflow-pb-client');
       if (cl) cl.textContent = ${JSON.stringify(clientLabel)};
+      renderFYStrip(${fyJson});
       return;
     }
+
+    const wrap = document.createElement('div');
+    wrap.id = 'gstflow-portal-bar';
+    wrap.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:96vw;';
+
+    const strip = document.createElement('div');
+    strip.id = 'gstflow-fy-strip';
+    strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;padding:6px 10px;border-radius:12px;background:rgba(3,15,20,0.94);border:1px solid rgba(34,211,238,0.45);color:#ecfdf5;font:700 10.5px/1.2 "Segoe UI",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
+    wrap.appendChild(strip);
+
     const bar = document.createElement('div');
-    bar.id = 'gstflow-portal-bar';
-    bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:96vw;padding:8px 12px;border-radius:16px;background:rgba(4,18,22,0.92);backdrop-filter:blur(16px);border:1px solid rgba(74,222,128,0.5);box-shadow:0 14px 36px rgba(0,0,0,0.55);color:#ecfdf5;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;';
+    bar.style.cssText = 'display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;padding:8px 12px;border-radius:16px;background:rgba(4,18,22,0.93);backdrop-filter:blur(16px);border:1px solid rgba(74,222,128,0.52);box-shadow:0 14px 36px rgba(0,0,0,0.55);color:#ecfdf5;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;';
     const mkBtn = (txt, bg, fg, fn) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = txt;
@@ -399,11 +455,42 @@ function injectPortalToolbar(win) {
     bar.appendChild(mkBtn('Folder', '#132a30', '#a7f3d0', () => window.gstPortalHost?.openClientFolder()));
     const note = document.createElement('span');
     note.id = 'gstflow-pb-note';
-    note.style.cssText = 'font-size:11px;color:#fde68a;font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    note.style.cssText = 'font-size:11px;color:#fde68a;font-weight:600;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
     bar.appendChild(note);
     function setNote(t) { note.textContent = String(t || ''); }
+    wrap.appendChild(bar);
+    document.body.appendChild(wrap);
+    renderFYStrip(${fyJson});
+
     if (window.gstPortalHost?.onBanner) window.gstPortalHost.onBanner(setNote);
-    document.body.appendChild(bar);
+    if (window.gstPortalHost?.onFYQueue) window.gstPortalHost.onFYQueue(renderFYStrip);
+
+    // v5.0 Auto-Detect Filed / Pending automatically on Returns Dashboard or Track Return Status!
+    if (!window.__gstflowAutoObs) {
+      window.__gstflowAutoObs = true;
+      let lastHash = '';
+      let debounceTm = null;
+      const shouldAutoScan = () => /return\\.gst\\.gov\\.in\\/returns\\/auth\\/dashboard|services\\.gst\\.gov\\.in\\/services\\/auth\\/trackreturn/i.test(location.href);
+      const tryAutoScan = async () => {
+        if (!shouldAutoScan() || !window.gstPortalHost) return;
+        const txt = (document.body?.innerText || '').trim();
+        if (txt.length < 120) return;
+        if (!/GSTR[\\s-]*(1|3B)/i.test(txt)) return;
+        const sig = location.href + '::' + txt.length + '::' + txt.slice(0, 120);
+        if (sig === lastHash) return;
+        lastHash = sig;
+        setNote('Auto-checking Filed/Pending status...');
+        const r = await window.gstPortalHost.submitPageText(location.href, txt);
+        if (r && r.ok && r.message) setNote('Auto: ' + r.message);
+      };
+      const scheduleScan = () => {
+        clearTimeout(debounceTm);
+        debounceTm = setTimeout(tryAutoScan, 2500);
+      };
+      scheduleScan();
+      const obs = new MutationObserver(() => { if (shouldAutoScan()) scheduleScan(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   })();`;
   win.webContents.executeJavaScript(js).catch(() => {});
 }
@@ -415,6 +502,7 @@ function openGSTPortalWindow(opts = {}) {
   if (client) activePortalClient = client;
   const targetUrl = getPortalTargetUrl(opts?.targetPage || 'login');
   portalLastAutoFillUrl = '';
+  if (client) cloudSync.logActivity('portal_opened', `Opened GST Portal for ${client.name} (${opts?.targetPage || 'login'})`, 'info');
 
   if (gstPortalWindow && !gstPortalWindow.isDestroyed()) {
     gstPortalWindow.setTitle(`GST Portal — ${activePortalClient ? activePortalClient.name : 'Select Client'} (Auto-Save Active)`);
@@ -422,6 +510,7 @@ function openGSTPortalWindow(opts = {}) {
     else injectPortalToolbar(gstPortalWindow);
     gstPortalWindow.show();
     gstPortalWindow.focus();
+    broadcastFYQueue();
     if (opts?.autoFill !== false && /\/services\/login/i.test(gstPortalWindow.webContents.getURL())) {
       setTimeout(() => fillCredentialsInPortalWindow(gstPortalWindow), 500);
     }
@@ -430,8 +519,8 @@ function openGSTPortalWindow(opts = {}) {
 
   const iconPath = path.join(__dirname, 'app', 'icon.png');
   gstPortalWindow = new BrowserWindow({
-    width: 1260,
-    height: 850,
+    width: 1280,
+    height: 860,
     title: `GST Portal — ${activePortalClient ? activePortalClient.name : 'Select Client'} (Auto-Save Active)`,
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
@@ -460,6 +549,7 @@ function openGSTPortalWindow(opts = {}) {
 
   gstPortalWindow.webContents.on('did-finish-load', () => {
     injectPortalToolbar(gstPortalWindow);
+    broadcastFYQueue();
     const u = gstPortalWindow.webContents.getURL();
     if (opts?.autoFill !== false && /\/services\/login/i.test(u) && portalLastAutoFillUrl !== u && activePortalClient) {
       portalLastAutoFillUrl = u;
@@ -519,6 +609,36 @@ ipcMain.handle('portal:navigateTarget', async (_e, pageKey) => {
   }
   return { ok: true };
 });
+ipcMain.handle('portal:getFYQueue', async () => activeFYQueue);
+ipcMain.handle('portal:clearFYQueue', async () => {
+  activeFYQueue = null;
+  broadcastFYQueue();
+  return { ok: true };
+});
+ipcMain.handle('portal:startFYQueue', async (_e, { kind = 'gstr3b', clientId, fy = '2026-27' }) => {
+  const client = resolveClientByIdOrFirst(clientId);
+  const months = gspService.fyPeriodList(fy, { includeFuture: false }).map(m => ({ ...m, done: false, fileName: '' }));
+  activeFYQueue = {
+    kind: kind === 'gstr2b' ? 'gstr2b' : 'gstr3b',
+    fy,
+    clientId: client?.id || '',
+    clientName: client?.name || 'All Clients',
+    months,
+    doneCount: 0,
+    startedAt: new Date().toISOString()
+  };
+  openGSTPortalWindow({ clientId: client?.id, targetPage: 'returns' });
+  broadcastFYQueue();
+  store.appendLog({
+    type: `fy_${activeFYQueue.kind}_queue`,
+    status: 'info',
+    clientId: client?.id || '',
+    clientName: client?.name || '',
+    message: `Started Assisted FY ${fy} ${activeFYQueue.kind.toUpperCase()} download queue (${months.length} months)`
+  });
+  cloudSync.logActivity(`fy_${activeFYQueue.kind}_queue`, `Started FY ${fy} ${activeFYQueue.kind.toUpperCase()} queue for ${activeFYQueue.clientName} (${months.length} months)`, 'info');
+  return { ok: true, queue: activeFYQueue };
+});
 ipcMain.handle('portal:verifyText', async (_e, { pageUrl, text }) => {
   if (!isGstPortalUrl(pageUrl)) return { ok: false, message: 'Only official GST Portal pages can be verified.' };
   const client = activePortalClient || store.readJSON(store.files.clients(), [])[0];
@@ -552,13 +672,15 @@ ipcMain.handle('portal:verifyText', async (_e, { pageUrl, text }) => {
     mainWindow.webContents.send('filing:updated', store.getFilingStatusMap());
     mainWindow.webContents.send('portal:verified', { clientId: client.id, clientName: client.name, filedCount, pendingCount: pendingList.length, records: parsed });
   }
+  const verifyMsg = `Portal verified ${client.name}: ${filedCount} Filed, ${pendingList.length} Pending/Unfiled.`;
   store.appendLog({
     type: 'portal_verify',
     status: pendingList.length ? 'warning' : 'success',
     clientId: client.id,
     clientName: client.name,
-    message: `Portal verified ${client.name}: ${filedCount} Filed, ${pendingList.length} Pending/Unfiled.`
+    message: verifyMsg
   });
+  cloudSync.logActivity('portal_verify', verifyMsg, pendingList.length ? 'warning' : 'success');
   // Auto-queue free WhatsApp reminders for unfiled returns!
   if (cfg.freeAutoRemindUnfiled !== false && pendingList.length) {
     for (const pRec of pendingList.slice(0, 2)) {
@@ -631,6 +753,22 @@ ipcMain.handle('automation:fetchAndSave', async (_e, { kind, client, period, aut
   }
   return res;
 });
+ipcMain.handle('gsp:fetchFullYear', async (_e, { kind, client, fy }) => {
+  const res = await gspService.fetchFullYearGSP({
+    kind,
+    client,
+    fy,
+    onProgress: (prog) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('portal:fyProgress', { kind, fy, clientName: client?.name || '', ...prog });
+      }
+    }
+  });
+  if (res.ok) {
+    cloudSync.logActivity(`fy_${kind}_bulk`, `Downloaded FY ${fy} ${String(kind).toUpperCase()} for ${client?.name || 'client'}: ${res.saved}/${res.total} saved`, 'success');
+  }
+  return res;
+});
 ipcMain.handle('automation:sendWA', async (_e, payload) => scheduler.dispatchToClient(payload));
 ipcMain.handle('automation:markQueueSent', async (_e, id) => {
   const q = store.getQueue().map(item => item.id === id ? { ...item, status: 'sent', sentAt: new Date().toISOString() } : item);
@@ -655,6 +793,7 @@ ipcMain.handle('automation:sendViaFreeWA', async (_e, id) => {
   const next = queue.map(x => x.id === id ? { ...x, status: 'sent', sentAt: new Date().toISOString() } : x);
   store.writeJSON(store.files.queue(), next);
   store.appendLog({ type: 'free_wa_handoff', status: 'success', clientId: item.clientId, clientName: item.clientName, filePath: item.filePath || '', message: `Copied message, highlighted file & opened WA Web chat for ${item.clientName}` });
+  cloudSync.logActivity('free_wa_handoff', `Dispatched WA Web chat for ${item.clientName}`, 'success');
   refreshTrayMenu();
   return { ok: true, fileRevealed: !!(item.filePath && fs.existsSync(item.filePath)) };
 });
@@ -664,6 +803,7 @@ ipcMain.handle('automation:launchFreeMode', async () => {
   openGSTPortalWindow();
   openWhatsAppWindow('https://web.whatsapp.com/');
   store.appendLog({ type: 'free_mode_launched', status: 'success', message: 'Launched Zero-API Free Auto Mode (GST Portal + Downloads Watcher + WhatsApp Web QR)' });
+  cloudSync.logActivity('free_mode_launched', 'Launched Zero-API Free Auto Mode (Portal + Watcher + WA Web)', 'success');
   refreshTrayMenu();
   return { ok: true, watchDir: watcher.getWatchDir() };
 });
@@ -678,6 +818,7 @@ ipcMain.handle('automation:testPipeline', async (_e, client) => {
   await scheduler.dispatchToClient({ kind: 'gstr2b', client: c, period, filePath: r2b.filePath, fileName: r2b.fileName });
   await scheduler.dispatchToClient({ kind: 'challan', client: c, period, filePath: rch.filePath, fileName: rch.fileName });
   store.appendLog({ type: 'dry_run_test', status: 'success', clientId: c.id, clientName: c.name, message: `Completed full dry-run test: saved GSTR-2B, GSTR-3B, Challan under ${c.name}` });
+  cloudSync.logActivity('dry_run_test', `Ran full dry-run pipeline for ${c.name}`, 'success');
   return { ok: true, files: [r2b.filePath, r3b.filePath, rch.filePath] };
 });
 
@@ -690,7 +831,7 @@ const remoteAdmin = new RemoteAdminServer({
     const logs = store.getLogs();
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
     return {
-      version: 'v4.3.0',
+      version: 'v5.0.0',
       appLocked: !!cfg.appLocked,
       appLockMessage: cfg.appLockMessage || '',
       remindersEnabled: !!cfg.remindersEnabled,
@@ -739,9 +880,16 @@ const cloudSync = new CloudSyncManager({
     const rems = store.readJSON(store.files.reminders(), []);
     const queue = store.getQueue();
     const logs = store.getLogs();
+    const filingMap = store.getFilingStatusMap();
+    const fVals = Object.values(filingMap || {});
+    const filedCount = fVals.filter(v => v && v.status === 'Filed').length;
     const overdueCount = logs.filter(l => l.type && l.type.startsWith('unfiled_') && l.status === 'error').length;
+    const pendingFiling = Math.max(0, clients.length * 2 - filedCount);
     return {
       appUserName: cfg.appUserName || '',
+      appUserMobile: cfg.appUserMobile || '',
+      appUserState: cfg.appUserState || '',
+      onboardingDone: !!cfg.onboardingDone,
       activeCompanyName: cfg.businessName || 'Sharma Tax & Trade Co.',
       activeCompanyGstin: cfg.gstin || '',
       activeTab: cfg.activeTab || 'dashboard',
@@ -759,7 +907,8 @@ const cloudSync = new CloudSyncManager({
       clientsCount: clients.length,
       activeReminders: rems.filter(r => r && !r.done).length,
       pendingQueue: queue.filter(q => q && q.status === 'pending').length,
-      overdueCount
+      overdueCount,
+      filingSummary: { filed: filedCount, pending: pendingFiling, overdue: overdueCount }
     };
   },
   onStatusChange: (status) => {
@@ -777,38 +926,38 @@ const cloudSync = new CloudSyncManager({
     const action = String(cmd.action || '');
     const payload = cmd.payload || {};
     if (action === 'logout') {
-      const reason = String(payload.reason || 'Your session was signed out remotely by the Developer (Ankit Patel).').slice(0, 240);
+      const reason = String(payload.reason || 'Your session was signed out remotely by the Administrator (Ankit Patel).').slice(0, 240);
       store.saveConfig({ cloudLoggedOut: true, appLockMessage: reason });
       store.appendLog({ type: 'remote_logout', status: 'error', message: `Remote logout executed by ${cmd.issuedBy || 'Developer'} — ${reason}` });
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('cloud:logoutUI', { loggedOut: true, reason });
       }
-      sendToastNotification('Signed Out by Developer', reason, 'settings');
+      sendToastNotification('Signed Out by Administrator', reason, 'settings');
       return { ok: true, detail: 'PC session signed out.' };
     }
     if (action === 'lock') {
-      const msg = String(payload.message || 'This application has been locked by the Developer (Ankit Patel).').slice(0, 240);
+      const msg = String(payload.message || 'This application has been locked by the Administrator (Ankit Patel).').slice(0, 240);
       store.saveConfig({ appLocked: true, appLockMessage: msg });
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('admin:lock', { locked: true, message: msg });
-      sendToastNotification('App Locked by Developer', msg, 'dashboard');
+      sendToastNotification('App Locked by Administrator', msg, 'dashboard');
       return { ok: true, detail: 'PC app locked.' };
     }
     if (action === 'unlock') {
       store.saveConfig({ appLocked: false });
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('admin:lock', { locked: false, message: '' });
-      sendToastNotification('App Unlocked', 'Unlocked remotely by Developer.', 'dashboard');
+      sendToastNotification('App Unlocked', 'Unlocked remotely by Administrator.', 'dashboard');
       return { ok: true, detail: 'PC app unlocked.' };
     }
     if (action === 'pause_automation') {
       store.saveConfig({ remindersEnabled: false, watchDownloads: false });
       refreshTrayMenu();
-      sendToastNotification('Automation Paused', 'Paused remotely by Developer.', 'automation');
+      sendToastNotification('Automation Paused', 'Paused remotely by Administrator.', 'automation');
       return { ok: true, detail: 'Automation paused.' };
     }
     if (action === 'resume_automation') {
       store.saveConfig({ remindersEnabled: true, watchDownloads: true });
       refreshTrayMenu();
-      sendToastNotification('Automation Resumed', 'Resumed remotely by Developer.', 'automation');
+      sendToastNotification('Automation Resumed', 'Resumed remotely by Administrator.', 'automation');
       return { ok: true, detail: 'Automation resumed.' };
     }
     if (action === 'update_settings' && payload.settings && typeof payload.settings === 'object') {
@@ -843,7 +992,7 @@ const cloudSync = new CloudSyncManager({
       return { ok: true, detail: 'Watcher & scheduler executed.' };
     }
     if (action === 'notify') {
-      sendToastNotification('Developer Alert (Ankit Patel)', String(payload.message || 'Check GSTFlow Pro.'), 'dashboard');
+      sendToastNotification('Administrator Alert (Ankit Patel)', String(payload.message || 'Check GSTFlow Pro.'), 'dashboard');
       return { ok: true, detail: 'Notification shown.' };
     }
     if (action === 'quit') {
@@ -855,6 +1004,7 @@ const cloudSync = new CloudSyncManager({
   }
 });
 
+// Always-on monitoring: no operator sign-out / disable IPC is exposed (only remote admin logout signs out a session)
 ipcMain.handle('cloud:getStatus', async () => ({
   ...cloudSync.getStatus(),
   cloudLoggedOut: !!store.getConfig().cloudLoggedOut
@@ -863,12 +1013,8 @@ ipcMain.handle('cloud:signIn', async () => {
   store.saveConfig({ cloudLoggedOut: false });
   return cloudSync.openSignInWindow();
 });
-ipcMain.handle('cloud:signOut', async () => {
-  store.saveConfig({ cloudLoggedOut: true });
-  cloudSync.signOutLocal();
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('cloud:logoutUI', { loggedOut: true, reason: 'You signed out of GSTFlow Cloud on this PC.' });
-  }
+ipcMain.handle('cloud:logActivity', async (_e, ev) => {
+  if (ev && ev.message) cloudSync.logActivity(ev.type, ev.message, ev.status || 'info', ev.companyName || '');
   return { ok: true };
 });
 ipcMain.handle('cloud:pushProfile', async (_e, payload) => {
@@ -879,6 +1025,9 @@ ipcMain.handle('cloud:pushProfile', async (_e, payload) => {
     if (typeof payload.waNumber === 'string') patch.waNumber = payload.waNumber;
     if (typeof payload.invoicePrefix === 'string') patch.invoicePrefix = payload.invoicePrefix;
     if (typeof payload.appUserName === 'string') patch.appUserName = payload.appUserName;
+    if (typeof payload.appUserMobile === 'string') patch.appUserMobile = payload.appUserMobile;
+    if (typeof payload.appUserState === 'string') patch.appUserState = payload.appUserState;
+    if (typeof payload.onboardingDone === 'boolean') patch.onboardingDone = payload.onboardingDone;
     if (typeof payload.activeTab === 'string') patch.activeTab = payload.activeTab;
     if (Object.keys(patch).length) store.saveConfig(patch);
   }
